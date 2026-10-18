@@ -1,6 +1,8 @@
 @echo off
 setlocal enabledelayedexpansion
 
+:: 仕様: 05_itunes-backup-setting/README.md
+
 :: ============================================================
 :: 1. 環境設定
 :: ============================================================
@@ -56,17 +58,17 @@ echo 自動バックアップを %DESC% します...
 
 set "FOUND="
 for %%p in (%CHECK_PATHS%) do (
-    :: whereコマンドまたは直接存在確認でパスを特定
-    set "TARGET=%%~p"
-    
-    :: Microsoft Store版(whereで解決)か、通常パスにファイルがあるか
-    where !TARGET! >nul 2>&1
-    if !errorlevel! equ 0 (
-        call :apply_setting "!TARGET!" %VALUE%
-        set "FOUND=1"
-    ) else if exist "!TARGET!" (
-        call :apply_setting "!TARGET!" %VALUE%
-        set "FOUND=1"
+    if not defined FOUND (
+        :: Microsoft Store版(whereで解決)か、通常パスにファイルがあるか。最初に見つかった1つだけ適用する
+        set "TARGET=%%~p"
+        where "!TARGET!" >nul 2>&1
+        if !errorlevel! equ 0 (
+            call :apply_setting "!TARGET!" %VALUE%
+            set "FOUND=1"
+        ) else if exist "!TARGET!" (
+            call :apply_setting "!TARGET!" %VALUE%
+            set "FOUND=1"
+        )
     )
 )
 
@@ -92,7 +94,7 @@ set "VAL=%~2"
 
 echo  [^>] 設定適用中: %EXE_PATH%
 :: 実行ファイルに引数を渡して設定変更
-%EXE_PATH% /setPrefInt DeviceBackupsDisabled %VAL% >nul 2>&1
+"%EXE_PATH%" /setPrefInt DeviceBackupsDisabled %VAL% >nul 2>&1
 if %errorlevel% equ 0 (
     echo  [OK] 設定が適用されました。
 ) else (

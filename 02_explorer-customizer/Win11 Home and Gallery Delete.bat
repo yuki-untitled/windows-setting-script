@@ -2,6 +2,8 @@
 setlocal enabledelayedexpansion
 title Windows 11 Home and Gallery Visibility Tool
 
+:: 仕様: 02_explorer-customizer/README.md
+
 :: ============================================================
 :: 1. 環境設定
 :: ============================================================
@@ -55,17 +57,7 @@ goto menu
 :op_hide
 echo.
 echo 項目を非表示に設定中...
-set "SUCCESS_COUNT=0"
-set "TOTAL_COUNT=0"
-
-for %%a in (%TARGETS%) do (
-    for /f "tokens=1,2 delims=:" %%b in ("%%a") do (
-        set /a TOTAL_COUNT+=1
-        call :sub_hide "%%b" "%%c"
-        if !errorlevel! equ 0 set /a SUCCESS_COUNT+=1
-    )
-)
-
+call :apply_targets sub_hide
 if %SUCCESS_COUNT% equ %TOTAL_COUNT% (
     echo [SUCCESS] すべての項目を非表示に設定しました。
 ) else (
@@ -77,17 +69,7 @@ goto menu
 :op_show
 echo.
 echo 設定をデフォルトに戻しています...
-set "SUCCESS_COUNT=0"
-set "TOTAL_COUNT=0"
-
-for %%a in (%TARGETS%) do (
-    for /f "tokens=1,2 delims=:" %%b in ("%%a") do (
-        set /a TOTAL_COUNT+=1
-        call :sub_show "%%b" "%%c"
-        if !errorlevel! equ 0 set /a SUCCESS_COUNT+=1
-    )
-)
-
+call :apply_targets sub_show
 if %SUCCESS_COUNT% equ %TOTAL_COUNT% (
     echo [SUCCESS] すべての項目を再表示に設定しました。
 ) else (
@@ -110,11 +92,23 @@ exit /b
 :: 5. サブルーチン
 :: ============================================================
 
+:: --- 全ターゲットへ一括適用 (引数: 呼び出すサブルーチン名)。結果は SUCCESS_COUNT / TOTAL_COUNT に返す ---
+:apply_targets
+set /a SUCCESS_COUNT=0
+set /a TOTAL_COUNT=0
+for %%a in (%TARGETS%) do (
+    for /f "tokens=1,2 delims=:" %%b in ("%%a") do (
+        set /a TOTAL_COUNT+=1
+        call :%~1 "%%b" "%%c"
+        if !errorlevel! equ 0 set /a SUCCESS_COUNT+=1
+    )
+)
+exit /b
+
 :: --- 非表示化処理 ---
 :sub_hide
 set "NAME=%~1"
-set "GUID=%~2"
-set "TARGET_PATH=%BASE_KEY%\%GUID%"
+set "TARGET_PATH=%BASE_KEY%\%~2"
 
 echo  [^>] %NAME% を処理中...
 :: キーの作成とデフォルト名の設定
@@ -123,19 +117,14 @@ if %errorlevel% neq 0 exit /b 1
 
 :: 非表示属性の付与
 reg add "%TARGET_PATH%" /v "HiddenByDefault" /t REG_DWORD /d 1 /f >nul 2>&1
-if %errorlevel% neq 0 exit /b 1
-
-exit /b 0
+exit /b %errorlevel%
 
 :: --- 再表示化処理 ---
 :sub_show
 set "NAME=%~1"
-set "GUID=%~2"
-set "TARGET_PATH=%BASE_KEY%\%GUID%"
+set "TARGET_PATH=%BASE_KEY%\%~2"
 
 echo  [^>] %NAME% を復元中...
 :: HiddenByDefault 値のみを削除（キー自体は残してOSの自動修復と衝突させない）
 reg delete "%TARGET_PATH%" /v "HiddenByDefault" /f >nul 2>&1
-if %errorlevel% neq 0 exit /b 1
-
-exit /b 0
+exit /b %errorlevel%

@@ -2,7 +2,11 @@
 setlocal enabledelayedexpansion
 title Drive Hide Tools (Multi-Selection Fix)
 
-:: 1. 管理者権限のチェック
+:: 仕様: 03_drive-hide-tools/README.md
+
+:: ============================================================
+:: 1. 実行スコープの判定（管理者: HKLM / 通常: HKCU）
+:: ============================================================
 openfiles >nul 2>&1
 if %errorlevel% equ 0 (
     set "ROOT_KEY=HKEY_LOCAL_MACHINE"
@@ -12,6 +16,9 @@ if %errorlevel% equ 0 (
     set "MSG_SCOPE=ユーザー単位 (実行ユーザーのみ)"
 )
 
+:: ============================================================
+:: 2. メインメニュー
+:: ============================================================
 :menu
 cls
 echo ===========================================
@@ -40,14 +47,16 @@ if "%input%"=="0" (
 set /a final_val=0
 set "selected_drives="
 
-:: 2. 入力文字列を「1文字ずつ」に分解してすべて処理する
+:: ============================================================
+:: 3. 入力の解析（1文字ずつ分解し、A-Z をビット値へ変換）
+:: ============================================================
 set "temp_input=%input: =%"
 set "temp_input=%temp_input:,=%"
 
 set /a i=0
 :parse_loop
 set "char=!temp_input:~%i%,1!"
-if "!char!"=="" goto apply
+if "!char!"=="" goto parse_done
 
 :: A, B, C ガード
 set "is_abc=0"
@@ -59,7 +68,7 @@ if "!is_abc!"=="1" (
     set /a count=0
     for %%a in (A B C D E F G H I J K L M N O P Q R S T U V W X Y Z) do (
         if /i "!char!"=="%%a" (
-            :: ビットシフト演算で累積 (|= を使用)
+            rem ビットシフト演算で累積 (|= を使用)
             set /a "bit_val=1 << count"
             set /a "final_val|=bit_val"
             set "selected_drives=!selected_drives!!char! "
@@ -72,11 +81,22 @@ if "!is_abc!"=="1" (
 set /a i+=1
 goto parse_loop
 
+:parse_done
+:: 有効なドライブが1つも無い入力は NoDrives=0（全表示）と区別できないため弾く
+if %final_val% equ 0 (
+    echo.
+    echo [エラー] 有効なドライブ文字がありません。A-C を除く A-Z を指定してください。
+    pause
+    goto menu
+)
+
+:: ============================================================
+:: 4. レジストリ書き込み
+:: ============================================================
 :apply
 echo.
 echo 書き込み先: %ROOT_KEY%
 
-:: 3. レジストリ書き込み
 set "REG_PATH=%ROOT_KEY%\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer"
 reg add "%REG_PATH%" /v NoDrives /t REG_DWORD /d %final_val% /f >nul 2>&1
 
@@ -103,6 +123,10 @@ if %final_val% equ 0 (
 
 echo -------------------------------------------
 echo.
+
+:: ============================================================
+:: 5. エクスプローラー再起動
+:: ============================================================
 set /p refresh="エクスプローラーを再起動して反映しますか？ (Y/N): "
 if /i "%refresh%"=="Y" (
     taskkill /f /im explorer.exe >nul 2>&1

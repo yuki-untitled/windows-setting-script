@@ -2,6 +2,8 @@
 setlocal enabledelayedexpansion
 title Windows Native NVMe Driver Switcher
 
+:: 仕様: 01_nvme-driver-switcher/README.md
+
 :: ============================================================
 :: 1. 環境設定
 :: ============================================================
@@ -27,23 +29,7 @@ echo ===========================================
 echo    Native NVMe Driver (Windows 11 24H2+)
 echo ===========================================
 
-:: ステータス判定
-set "match_count=0"
-for %%f in (%FLAGS%) do (
-    reg query "%KEY%" /v %%f >nul 2>&1
-    if !errorlevel! equ 0 set /a match_count+=1
-)
-
-:: 表示判定ロジック
-if %match_count% equ 3 (
-    echo [STATUS] ★有効 (Native Mode: nvmedisk.sys)
-)
-if %match_count% equ 0 (
-    echo [STATUS] ☆無効 (Legacy Mode: disk.sys)
-)
-if %match_count% gtr 0 if %match_count% lss 3 (
-    echo [STATUS] △一部適用済み (%match_count%/3 適用)
-)
+call :show_status
 
 echo -------------------------------------------
 echo  [1] 有効化 (Native Mode に切り替え)
@@ -56,9 +42,9 @@ set /p choice="番号を選択してください (1-3): "
 
 if "%choice%"=="1" goto op_enable
 if "%choice%"=="2" goto op_disable
-if "%choice%"=="3" goto exit
+if "%choice%"=="3" goto end
 
-echo [ERROR] 無効な番号です。1?3のいずれかを入力してください。
+echo [ERROR] 無効な番号です。1-3のいずれかを入力してください。
 timeout /t 2 >nul
 goto menu
 
@@ -68,18 +54,7 @@ goto menu
 :op_enable
 echo.
 echo 設定を適用中...
-set /a success_count=0
-set /a total_count=0
-for %%f in (%FLAGS%) do (
-    set /a total_count+=1
-    reg add "%KEY%" /v %%f /t REG_DWORD /d 1 /f >nul 2>&1
-    if !errorlevel! equ 0 (
-        echo  [+] Flag %%f : OK
-        set /a success_count+=1
-    ) else (
-        echo  [!] Flag %%f : FAILED
-    )
-)
+call :apply_flags add
 echo -------------------------------------------
 if %success_count% equ %total_count% (
     echo [SUCCESS] すべてのフラグを有効化しました。
@@ -93,18 +68,7 @@ goto menu
 :op_disable
 echo.
 echo 設定を解除中...
-set /a success_count=0
-set /a total_count=0
-for %%f in (%FLAGS%) do (
-    set /a total_count+=1
-    reg delete "%KEY%" /v %%f /f >nul 2>&1
-    if !errorlevel! equ 0 (
-        echo  [-] Flag %%f : REMOVED
-        set /a success_count+=1
-    ) else (
-        echo  [ ] Flag %%f : NOT FOUND
-    )
-)
+call :apply_flags delete
 echo -------------------------------------------
 if %success_count% equ %total_count% (
     echo [SUCCESS] すべてのフラグを削除しました。
@@ -115,5 +79,42 @@ echo 再起動後に反映されます。
 pause
 goto menu
 
-:exit
+:end
+exit /b
+
+:: ============================================================
+:: 5. サブルーチン
+:: ============================================================
+
+:: --- 現在のステータス表示 ---
+:show_status
+set /a match_count=0
+for %%f in (%FLAGS%) do (
+    reg query "%KEY%" /v %%f >nul 2>&1
+    if !errorlevel! equ 0 set /a match_count+=1
+)
+
+if %match_count% equ 3 echo [STATUS] ★有効 (Native Mode: nvmedisk.sys)
+if %match_count% equ 0 echo [STATUS] ☆無効 (Legacy Mode: disk.sys)
+if %match_count% gtr 0 if %match_count% lss 3 echo [STATUS] △一部適用済み (%match_count%/3 適用)
+exit /b
+
+:: --- 全フラグへ一括適用 (引数: add / delete)。結果は success_count / total_count に返す ---
+:apply_flags
+set /a success_count=0
+set /a total_count=0
+for %%f in (%FLAGS%) do (
+    set /a total_count+=1
+    if "%~1"=="add" (
+        reg add "%KEY%" /v %%f /t REG_DWORD /d 1 /f >nul 2>&1
+    ) else (
+        reg delete "%KEY%" /v %%f /f >nul 2>&1
+    )
+    if !errorlevel! equ 0 (
+        set /a success_count+=1
+        if "%~1"=="add" (echo  [+] Flag %%f : OK) else (echo  [-] Flag %%f : REMOVED)
+    ) else (
+        if "%~1"=="add" (echo  [!] Flag %%f : FAILED) else (echo  [ ] Flag %%f : NOT FOUND)
+    )
+)
 exit /b
