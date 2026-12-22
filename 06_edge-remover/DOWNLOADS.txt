@@ -1,0 +1,42 @@
+Edge Remover オフライン実行用ファイルのダウンロード先
+================================================
+
+Edge Remover.bat は、次のファイルが同じフォルダにあればネット接続なしで動きます。
+無い場合は実行時に下記 URL から %TEMP% へ自動でダウンロードします。
+
+取得元: ShadowWhisperer/Remove-MS-Edge (CC0 1.0) のコミット 79146734 の _Source/
+ブラウザで見る場合: https://github.com/ShadowWhisperer/Remove-MS-Edge/tree/79146734e1b901d7709357bcb8c177475d672084/_Source
+
+[1] setup.x64.exe  (64bit Windows / モード 1・2 で使用)
+    URL   : https://raw.githubusercontent.com/ShadowWhisperer/Remove-MS-Edge/79146734e1b901d7709357bcb8c177475d672084/_Source/setup.x64.exe
+    SHA256: 0950336e0d633eb645e0cf66780d2102a182caa184264d4f62146fe229f636e7
+
+[2] System.Data.SQLite.x64.dll  (64bit Windows / 全モードで使用)
+    URL   : https://raw.githubusercontent.com/ShadowWhisperer/Remove-MS-Edge/79146734e1b901d7709357bcb8c177475d672084/_Source/System.Data.SQLite.x64.dll
+    SHA256: 1b3742c5bd1b3051ae396c6e62d1037565ca0cbbedb35b460f7d10a70c30376f
+
+[3] setup.x86.exe  (32bit Windows / モード 1・2 で使用)
+    URL   : https://raw.githubusercontent.com/ShadowWhisperer/Remove-MS-Edge/79146734e1b901d7709357bcb8c177475d672084/_Source/setup.x86.exe
+    SHA256: 97935c67fe17c388cff6c498b565130f9262ea9518150303fff08576c67cfd9d
+
+[4] System.Data.SQLite.x86.dll  (32bit Windows / 全モードで使用)
+    URL   : https://raw.githubusercontent.com/ShadowWhisperer/Remove-MS-Edge/79146734e1b901d7709357bcb8c177475d672084/_Source/System.Data.SQLite.x86.dll
+    SHA256: 845f7cbae72cf0a09a7f8740029ea9a15cb3a51c0b883b67b6ff1fc15fb26729
+
+準備の手順 (ネットにつながる PC で)
+------------------------------------------------
+* 自動で準備する場合: 同じフォルダの Download Offline Files.bat を実行し、
+  64bit / 32bit を選ぶ (ダウンロードと SHA256 の確認まで行う)
+
+* 手動で準備する場合:
+1. 使う PC に合わせて、上の URL から 2 ファイルをダウンロードする
+   (64bit なら [1][2]、32bit なら [3][4]。AppX のみ削除するモード 3 なら DLL だけでよい)
+2. ファイル名は変えずに、Edge Remover.bat と同じフォルダに置く
+3. 必要なら SHA256 を確認する (一致しないファイルは実行時に使われない)
+     certutil -hashfile setup.x64.exe SHA256
+
+補足
+------------------------------------------------
+* これらのファイルは .gitignore で除外しており、リポジトリには含めません。
+* URL とハッシュを変えるときは、Edge Remover.bat・Download Offline Files.bat・README.md の値も合わせて更新してください。
+* 仕様: 06_edge-remover/README.md#必要なファイルの取得

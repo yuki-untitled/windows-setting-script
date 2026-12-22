@@ -7,3 +7,5 @@
 # 実行中に作られる一時リンクと -debug 時のログ
 06_edge-remover/System.Data.SQLite.dll
 06_edge-remover/*_dbg.log
+# Download Offline Files.bat のダウンロード途中ファイル
+06_edge-remover/*.part

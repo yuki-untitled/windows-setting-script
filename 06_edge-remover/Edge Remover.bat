@@ -19,7 +19,7 @@ set "ISSUE_NETWORK=3"
 set "ISSUE_DOWNLOAD=4"
 set "ISSUE_HASH=5"
 
-:: 必要ファイルの取得元 (コミット固定。ハッシュは仕様の表と一致させる)
+:: 必要ファイルの取得元 (コミット固定。URL とハッシュは仕様の表・DOWNLOADS.txt と一致させる)
 set "SRC_URL=https://raw.githubusercontent.com/ShadowWhisperer/Remove-MS-Edge/79146734e1b901d7709357bcb8c177475d672084/_Source"
 set "WV2_GUID={F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
