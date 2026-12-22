@@ -36,6 +36,7 @@ echo 2. 全て再表示させたい場合は「R」を入力してください。
 echo.
 echo 3. 終了する場合は「E」を入力してください。
 echo.
+set "USER_INPUT="
 set /p USER_INPUT="入力してください: "
 
 if "%USER_INPUT%"=="" exit /b

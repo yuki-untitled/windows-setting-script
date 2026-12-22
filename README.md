@@ -10,7 +10,7 @@
 
 | フォルダ名 / スクリプト名 | 役割 | 管理者権限 | 反映 |
 |:---|:---|:---:|:---:|
-| [**`01_nvme-driver-switcher`**](./01_nvme-driver-switcher/)<br>└ `Windows Native NVMe Driver Switcher.bat` | Windows 11 24H2以降の高速な「Native NVMeドライバ」と従来の「Legacyドライバ」を切り替えます。 | **必須** | 再起動 |
+| [**`01_nvme-driver-switcher`**](./01_nvme-driver-switcher/)<br>└ `Windows Native NVMe Driver Switcher.bat` | NVMe SSD が実際に使っているドライバ（Native / 従来）を確認し、以前のバージョンが書き込んだ Native NVMe 有効化フラグを削除します（有効化の機能は廃止しました）。 | **必須** | 再起動 |
 | [**`02_explorer-customizer`**](./02_explorer-customizer/)<br>└ `Win11 Home and Gallery Delete.bat` | エクスプローラーの左ナビゲーションにある「ホーム」と「ギャラリー」を完全に非表示にします。 | **必須** | 即時 |
 | [**`03_drive-hide-tools`**](./03_drive-hide-tools/)<br>└ `Drive Hide Tools.bat` | 指定した特定のドライブ文字（D, E等）をエクスプローラー上で非表示にします。 | 自動判別 | 即時 |
 | [**`04_internal-drive-converter`**](./04_internal-drive-converter/)<br>└ `Internal Drive Converter.bat` | リビューマブルとして誤認識される内蔵SATAドライブを強制的に内蔵扱いにして非表示にします（storahci専用）。 | **必須** | 再起動 |

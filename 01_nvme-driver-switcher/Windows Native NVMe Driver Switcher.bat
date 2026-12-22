@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-title Windows Native NVMe Driver Switcher
+title Windows Native NVMe Driver Switcher (状態確認・フラグ解除専用)
 
 :: 仕様: 01_nvme-driver-switcher/README.md
 
@@ -8,6 +8,7 @@ title Windows Native NVMe Driver Switcher
 :: 1. 環境設定
 :: ============================================================
 set "KEY=HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Policies\Microsoft\FeatureManagement\Overrides"
+:: 以前のバージョンが書き込んでいた非公式フラグ (仕様: 01_nvme-driver-switcher/README.md#削除対象のフラグ)
 set "FLAGS=735209102 1853569164 156965516"
 
 :: ============================================================
@@ -15,67 +16,61 @@ set "FLAGS=735209102 1853569164 156965516"
 :: ============================================================
 openfiles >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [ERROR] 管理者として実行してください。
+    echo [ERROR] 右クリックして「管理者として実行」してください。
     pause
     exit /b
 )
 
 :: ============================================================
-:: 3. メインメニュー
+:: 3. 使用中ドライバの判定 (再起動まで変わらないため起動時に1回だけ)
+:: ============================================================
+:: 仕様: 01_nvme-driver-switcher/README.md#使用中ドライバの判定
+echo 使用中のドライバを確認しています...
+call :detect_driver
+
+:: ============================================================
+:: 4. メインメニュー
 :: ============================================================
 :menu
 cls
 echo ===========================================
-echo    Native NVMe Driver (Windows 11 24H2+)
+echo    Native NVMe Driver 状態確認・フラグ解除
 echo ===========================================
-
 call :show_status
-
 echo -------------------------------------------
-echo  [1] 有効化 (Native Mode に切り替え)
-echo      → nvmedisk.sys を使用する Windows 11 24H2+ の高速モード
-echo  [2] 無効化 (Legacy Mode に戻す)
-echo      → disk.sys を使用する従来モード
-echo  [3] 終了
+echo  [1] フラグを削除 (従来ドライバに戻す)
+echo      → 再起動後に stornvme.sys で動作する
+echo.
+echo  [2] 終了
 echo -------------------------------------------
-set /p choice="番号を選択してください (1-3): "
+echo  ※ 2026年3月頃以降の Windows 11 ではフラグによる有効化が
+echo    効かなくなったため、有効化メニューは廃止しました。
+echo -------------------------------------------
+set "choice="
+set /p choice="番号を選択してください (1-2): "
 
-if "%choice%"=="1" goto op_enable
-if "%choice%"=="2" goto op_disable
-if "%choice%"=="3" goto end
+if "%choice%"=="1" goto op_remove
+if "%choice%"=="2" goto end
 
-echo [ERROR] 無効な番号です。1-3のいずれかを入力してください。
+echo [ERROR] 無効な番号です。1-2のいずれかを入力してください。
 timeout /t 2 >nul
 goto menu
 
 :: ============================================================
-:: 4. オペレーション・ハンドラ
+:: 5. オペレーション・ハンドラ
 :: ============================================================
-:op_enable
+:op_remove
 echo.
-echo 設定を適用中...
-call :apply_flags add
+echo フラグを削除中...
+call :remove_flags
 echo -------------------------------------------
-if %success_count% equ %total_count% (
-    echo [SUCCESS] すべてのフラグを有効化しました。
+if %found_count% equ 0 (
+    echo [INFO] 削除するフラグはありませんでした。
+) else if %removed_count% equ %found_count% (
+    echo [SUCCESS] 残っていたフラグをすべて削除しました。再起動後に反映されます。
 ) else (
-    echo [WARNING] %success_count%/%total_count% のフラグが有効化されました。
+    echo [WARNING] %removed_count%/%found_count% のフラグのみ削除しました。
 )
-echo 再起動後に反映されます。
-pause
-goto menu
-
-:op_disable
-echo.
-echo 設定を解除中...
-call :apply_flags delete
-echo -------------------------------------------
-if %success_count% equ %total_count% (
-    echo [SUCCESS] すべてのフラグを削除しました。
-) else (
-    echo [WARNING] %success_count%/%total_count% のフラグが削除されました。
-)
-echo 再起動後に反映されます。
 pause
 goto menu
 
@@ -83,38 +78,62 @@ goto menu
 exit /b
 
 :: ============================================================
-:: 5. サブルーチン
+:: 6. サブルーチン
 :: ============================================================
 
-:: --- 現在のステータス表示 ---
-:show_status
-set /a match_count=0
-for %%f in (%FLAGS%) do (
-    reg query "%KEY%" /v %%f >nul 2>&1
-    if !errorlevel! equ 0 set /a match_count+=1
+:: --- 使用中ドライバを DRIVER_STATE に返す (native / legacy / unknown) ---
+:detect_driver
+set "DRIVER_STATE=unknown"
+call :is_driver_running nvmedisk
+if %errorlevel% equ 10 (
+    set "DRIVER_STATE=native"
+    exit /b
 )
-
-if %match_count% equ 3 echo [STATUS] ★有効 (Native Mode: nvmedisk.sys)
-if %match_count% equ 0 echo [STATUS] ☆無効 (Legacy Mode: disk.sys)
-if %match_count% gtr 0 if %match_count% lss 3 echo [STATUS] △一部適用済み (%match_count%/3 適用)
+call :is_driver_running stornvme
+if %errorlevel% equ 10 set "DRIVER_STATE=legacy"
 exit /b
 
-:: --- 全フラグへ一括適用 (引数: add / delete)。結果は success_count / total_count に返す ---
-:apply_flags
-set /a success_count=0
-set /a total_count=0
+:: --- ドライバサービスが実行中なら 10 を返す (引数: サービス名)。PowerShell 自体の失敗 (1) と区別するため 10 を使う ---
+:is_driver_running
+powershell -noprofile -c "exit (10 * [int]((Get-CimInstance Win32_SystemDriver -Filter 'Name=''%~1''').State -eq 'Running'))" >nul 2>&1
+exit /b %errorlevel%
+
+:: --- 現在の状態表示 ---
+:show_status
+if "%DRIVER_STATE%"=="native" echo [DRIVER] nvmedisk.sys (Native NVMe) で動作中
+if "%DRIVER_STATE%"=="legacy" echo [DRIVER] stornvme.sys (従来) で動作中
+if "%DRIVER_STATE%"=="unknown" echo [DRIVER] 判別不能 (NVMe SSD が無いか、メーカー製ドライバを使用中)
+
+set /a flag_count=0
+set /a flag_total=0
 for %%f in (%FLAGS%) do (
-    set /a total_count+=1
-    if "%~1"=="add" (
-        reg add "%KEY%" /v %%f /t REG_DWORD /d 1 /f >nul 2>&1
-    ) else (
-        reg delete "%KEY%" /v %%f /f >nul 2>&1
-    )
+    set /a flag_total+=1
+    reg query "%KEY%" /v %%f >nul 2>&1
     if !errorlevel! equ 0 (
-        set /a success_count+=1
-        if "%~1"=="add" (echo  [+] Flag %%f : OK) else (echo  [-] Flag %%f : REMOVED)
+        set /a flag_count+=1
+        echo  [*] Flag %%f : 残存
+    )
+)
+echo [FLAGS]  残存フラグ %flag_count%/%flag_total%
+exit /b
+
+:: --- 残っているフラグだけを削除。結果は found_count / removed_count に返す ---
+:remove_flags
+set /a found_count=0
+set /a removed_count=0
+for %%f in (%FLAGS%) do (
+    reg query "%KEY%" /v %%f >nul 2>&1
+    if !errorlevel! equ 0 (
+        set /a found_count+=1
+        reg delete "%KEY%" /v %%f /f >nul 2>&1
+        if !errorlevel! equ 0 (
+            set /a removed_count+=1
+            echo  [-] Flag %%f : REMOVED
+        ) else (
+            echo  [x] Flag %%f : FAILED
+        )
     ) else (
-        if "%~1"=="add" (echo  [!] Flag %%f : FAILED) else (echo  [ ] Flag %%f : NOT FOUND)
+        echo  [ ] Flag %%f : NOT FOUND
     )
 )
 exit /b

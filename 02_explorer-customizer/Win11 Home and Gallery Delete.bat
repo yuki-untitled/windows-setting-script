@@ -16,7 +16,7 @@ set "BASE_KEY=HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\Na
 :: ============================================================
 openfiles >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [エラー] 管理者権限で実行してください。
+    echo [ERROR] 右クリックして「管理者として実行」してください。
     pause
     exit /b
 )
@@ -40,6 +40,7 @@ echo      → 変更をすぐに反映させる
 echo.
 echo  [4] 終了
 echo -------------------------------------------
+set "choice="
 set /p choice="番号を選択してください (1-4): "
 
 if "%choice%"=="1" goto op_hide
@@ -47,7 +48,7 @@ if "%choice%"=="2" goto op_show
 if "%choice%"=="3" goto restart
 if "%choice%"=="4" goto end
 
-echo [エラー] 無効な選択です。1-4の番号を入力してください。
+echo [ERROR] 無効な番号です。1-4のいずれかを入力してください。
 timeout /t 2 >nul
 goto menu
 

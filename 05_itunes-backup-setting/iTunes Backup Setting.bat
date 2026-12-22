@@ -1,5 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
+title iTunes Backup Setting
 
 :: 仕様: 05_itunes-backup-setting/README.md
 
@@ -15,7 +16,7 @@ set "CHECK_PATHS="iTunes.exe" "%ProgramFiles%\iTunes\iTunes.exe" "%ProgramFiles(
 tasklist | find /i "iTunes.exe" >nul
 if %errorlevel% equ 0 (
     echo.
-    echo [警告] iTunes が起動中です。
+    echo [WARNING] iTunes が起動中です。
     echo 設定を変更する前に iTunes を終了してください。
     echo.
     pause
@@ -45,7 +46,7 @@ set /p VALUE="設定を選択してください (0, 1, q): "
 
 if /i "%VALUE%"=="q" goto end
 if "%VALUE%"=="0" (set "DESC=有効化") else if "%VALUE%"=="1" (set "DESC=無効化") else (
-    echo 入力が不正です。
+    echo [ERROR] 無効な入力です。0, 1, q のいずれかを入力してください。
     timeout /t 2 >nul
     goto menu
 )
@@ -56,10 +57,11 @@ if "%VALUE%"=="0" (set "DESC=有効化") else if "%VALUE%"=="1" (set "DESC=無効化")
 echo.
 echo 自動バックアップを %DESC% します...
 
+:: Microsoft Store版(whereで解決)か、通常パスにファイルがあるか。最初に見つかった1つだけ適用する
+:: (括弧ブロック内の :: コメントは構文解析を壊すため、ブロックの外に置く)
 set "FOUND="
 for %%p in (%CHECK_PATHS%) do (
     if not defined FOUND (
-        :: Microsoft Store版(whereで解決)か、通常パスにファイルがあるか。最初に見つかった1つだけ適用する
         set "TARGET=%%~p"
         where "!TARGET!" >nul 2>&1
         if !errorlevel! equ 0 (
@@ -73,10 +75,10 @@ for %%p in (%CHECK_PATHS%) do (
 )
 
 if not defined FOUND (
-    echo [エラー] iTunes.exe が見つかりませんでした。
+    echo [ERROR] iTunes.exe が見つかりませんでした。
 ) else (
     echo.
-    echo 設定が完了しました。
+    echo [SUCCESS] 設定が完了しました。
 )
 
 pause
@@ -98,6 +100,6 @@ echo  [^>] 設定適用中: %EXE_PATH%
 if %errorlevel% equ 0 (
     echo  [OK] 設定が適用されました。
 ) else (
-    echo  [警告] 設定の適用に失敗しました。iTunes が正しくインストールされているか確認してください。
+    echo  [WARNING] 設定の適用に失敗しました。iTunes が正しくインストールされているか確認してください。
 )
 exit /b

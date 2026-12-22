@@ -85,7 +85,7 @@ goto parse_loop
 :: 有効なドライブが1つも無い入力は NoDrives=0（全表示）と区別できないため弾く
 if %final_val% equ 0 (
     echo.
-    echo [エラー] 有効なドライブ文字がありません。A-C を除く A-Z を指定してください。
+    echo [ERROR] 有効なドライブ文字がありません。A-C を除く A-Z を指定してください。
     pause
     goto menu
 )
@@ -102,7 +102,7 @@ reg add "%REG_PATH%" /v NoDrives /t REG_DWORD /d %final_val% /f >nul 2>&1
 
 if %errorlevel% neq 0 (
     echo.
-    echo [エラー] 書き込みに失敗しました。
+    echo [ERROR] 書き込みに失敗しました。
     echo 以下を確認してください:
     echo  - 管理者権限でこのプログラムを実行しているか
     echo  - ドライブ文字の入力が正しいか
@@ -127,6 +127,7 @@ echo.
 :: ============================================================
 :: 5. エクスプローラー再起動
 :: ============================================================
+set "refresh="
 set /p refresh="エクスプローラーを再起動して反映しますか？ (Y/N): "
 if /i "%refresh%"=="Y" (
     taskkill /f /im explorer.exe >nul 2>&1
