@@ -1,0 +1,9 @@
+# 06_edge-remover: オフライン用に手元に置く外部バイナリ (再配布しない)
+# 仕様: 06_edge-remover/README.md#必要なファイルの取得
+06_edge-remover/setup.x64.exe
+06_edge-remover/setup.x86.exe
+06_edge-remover/System.Data.SQLite.x64.dll
+06_edge-remover/System.Data.SQLite.x86.dll
+# 実行中に作られる一時リンクと -debug 時のログ
+06_edge-remover/System.Data.SQLite.dll
+06_edge-remover/*_dbg.log
