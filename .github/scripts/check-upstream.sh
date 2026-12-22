@@ -126,8 +126,10 @@ if [ -n "$open_no" ]; then
   exit 0
 fi
 
-gh issue list --label "$LABEL" --state closed --search "${head:0:8} in:title" --json number --limit 1 > "$tmp/closed.json"
-closed_no=$(json "$tmp/closed.json" 'print(d[0]["number"] if d else "")')
-if [ -n "$closed_no" ]; then echo "この更新は判断済みです (#$closed_no)。"; exit 0; fi
+# 同じタイトルの Issue が閉じられていれば判断済み (仕様: upstream の更新検知の受入基準 6)。
+# タイトルは更新なら upstream コミットごと、固定コミット不明なら固定コミットごとに決まるため、完全一致で判定する
+gh issue list --label "$LABEL" --state closed --json number,title --limit 500 > "$tmp/closed.json"
+closed_no=$(TITLE="$title" json "$tmp/closed.json" 'import os; m=[i["number"] for i in d if i["title"] == os.environ["TITLE"]]; print(m[0] if m else "")')
+if [ -n "$closed_no" ]; then echo "同じタイトルの Issue は判断済みです (#$closed_no)。"; exit 0; fi
 
 gh issue create --title "$title" --body-file "$body" --label "$LABEL"
