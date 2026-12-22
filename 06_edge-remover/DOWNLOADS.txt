@@ -1,5 +1,6 @@
 Edge Remover オフライン実行用ファイルのダウンロード先
 ================================================
+(English follows the Japanese section.)
 
 Edge Remover.bat は、次のファイルが同じフォルダにあればネット接続なしで動きます。
 無い場合は実行時に下記 URL から %TEMP% へ自動でダウンロードします。
@@ -39,4 +40,43 @@ Edge Remover.bat は、次のファイルが同じフォルダにあればネッ
 ------------------------------------------------
 * これらのファイルは .gitignore で除外しており、リポジトリには含めません。
 * URL とハッシュを変えるときは、Edge Remover.bat・Download Offline Files.bat・README.md の値も合わせて更新してください。
+  固定コミットを変えるときは、README.en.md の値も更新してください。
 * 仕様: 06_edge-remover/README.md#必要なファイルの取得
+
+
+================================================
+English
+================================================
+
+Download locations of the files for running Edge Remover offline
+
+Edge Remover.bat works without a network connection when the following
+files are in the same folder. If they are missing, it downloads them
+from the URLs in [1]-[4] above to %TEMP% at run time.
+
+Source: _Source/ of ShadowWhisperer/Remove-MS-Edge (CC0 1.0) at commit 79146734
+URLs and SHA256 values: see [1]-[4] above.
+
+  [1] setup.x64.exe               64-bit Windows / used by modes 1 and 2
+  [2] System.Data.SQLite.x64.dll  64-bit Windows / used by all modes
+  [3] setup.x86.exe               32-bit Windows / used by modes 1 and 2
+  [4] System.Data.SQLite.x86.dll  32-bit Windows / used by all modes
+
+How to prepare (on a PC with internet access)
+------------------------------------------------
+* Automatically: run Download Offline Files.bat in the same folder and
+  choose 64-bit or 32-bit. It downloads the files and checks their SHA256.
+
+* Manually:
+1. Download the 2 files for the target PC from the URLs above
+   ([1][2] for 64-bit, [3][4] for 32-bit. Mode 3, which removes only the
+   AppX package, needs only the DLL).
+2. Put them in the same folder as Edge Remover.bat without renaming them.
+3. Optionally check the SHA256 (files that do not match are not used):
+     certutil -hashfile setup.x64.exe SHA256
+
+Notes
+------------------------------------------------
+* These files are excluded by .gitignore and are not part of the repository.
+* The Japanese section is authoritative.
+* Spec: 06_edge-remover/README.md (Japanese) / README.en.md (English)

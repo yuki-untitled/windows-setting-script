@@ -2,54 +2,66 @@
 setlocal disabledelayedexpansion
 title Edge Remover - Download Offline Files
 
-:: d—l: 06_edge-remover/README.md#ƒIƒtƒ‰ƒCƒ“—pƒtƒ@ƒCƒ‹‚Ì–‘Oƒ_ƒEƒ“ƒ[ƒh
-:: URL ‚ÆƒnƒbƒVƒ…‚Í Edge Remover.batEd—l‚Ì•\EDOWNLOADS.txt ‚Æˆê’v‚³‚¹‚é
+:: ä»•æ§˜: 06_edge-remover/README.md#ã‚ªãƒ•ãƒ©ã‚¤ãƒ³ç”¨ãƒ•ã‚¡ã‚¤ãƒ«ã®äº‹å‰ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰
+:: è¡¨ç¤ºè¨€èª: README.md#è¡¨ç¤ºè¨€èªæ—¥æœ¬èª--english (ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã¯æœ«å°¾ã® :lang_ja / :lang_enã€‚è¡¨ç¤ºã¯ :say ã§è¡Œã†)
+:: URL ã¨ãƒãƒƒã‚·ãƒ¥ã¯ Edge Remover.batãƒ»ä»•æ§˜ã®è¡¨ãƒ»DOWNLOADS.txt ã¨ä¸€è‡´ã•ã›ã‚‹
 
 :: ============================================================
-:: 1. ŠÂ‹«İ’è
+:: 0. è¡¨ç¤ºè¨€èªã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸
+:: ============================================================
+call :init_lang %*
+
+:: ============================================================
+:: 1. ç’°å¢ƒè¨­å®š
 :: ============================================================
 set "SCRIPT_DIR=%~dp0"
 set "SRC_URL=https://raw.githubusercontent.com/ShadowWhisperer/Remove-MS-Edge/79146734e1b901d7709357bcb8c177475d672084/_Source"
-:: ƒ_ƒEƒ“ƒ[ƒh‘ÎÛ‚Ì’è‹`iƒtƒ@ƒCƒ‹–¼:SHA256j
+:: ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰å¯¾è±¡ã®å®šç¾©ï¼ˆãƒ•ã‚¡ã‚¤ãƒ«å:SHA256ï¼‰
 set "X64_FILES=setup.x64.exe:0950336e0d633eb645e0cf66780d2102a182caa184264d4f62146fe229f636e7 System.Data.SQLite.x64.dll:1b3742c5bd1b3051ae396c6e62d1037565ca0cbbedb35b460f7d10a70c30376f"
 set "X86_FILES=setup.x86.exe:97935c67fe17c388cff6c498b565130f9262ea9518150303fff08576c67cfd9d System.Data.SQLite.x86.dll:845f7cbae72cf0a09a7f8740029ea9a15cb3a51c0b883b67b6ff1fc15fb26729"
 
 :: ============================================================
-:: 2. ƒƒCƒ“ƒƒjƒ…[
+:: 2. ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼
 :: ============================================================
 :menu
 cls
 echo ===========================================
-echo    Edge Remover ƒIƒtƒ‰ƒCƒ“—pƒtƒ@ƒCƒ‹‚Ì€”õ
+call :say M_HEADER
 echo ===========================================
-echo  •Û‘¶æ: %SCRIPT_DIR%
+set "_m= %M_SAVE_TO% %SCRIPT_DIR%"
+call :say _m
 echo -------------------------------------------
-echo  [1] 64bit —p‚ğƒ_ƒEƒ“ƒ[ƒh
-echo      ¨ setup.x64.exe / System.Data.SQLite.x64.dll
+set "_m= [1] %M_MENU1%"
+call :say _m
+echo      -^> setup.x64.exe / System.Data.SQLite.x64.dll
 echo.
-echo  [2] 32bit —p‚ğƒ_ƒEƒ“ƒ[ƒh
-echo      ¨ setup.x86.exe / System.Data.SQLite.x86.dll
+set "_m= [2] %M_MENU2%"
+call :say _m
+echo      -^> setup.x86.exe / System.Data.SQLite.x86.dll
 echo.
-echo  [3] 64bit —p‚Æ 32bit —p‚Ì—¼•û‚ğƒ_ƒEƒ“ƒ[ƒh
+set "_m= [3] %M_MENU3%"
+call :say _m
 echo.
-echo  [4] I—¹
+set "_m= [4] %M_MENU4%"
+call :say _m
 echo -------------------------------------------
 set "choice="
-set /p choice="”Ô†‚ğ‘I‘ğ‚µ‚Ä‚­‚¾‚³‚¢ (1-4): "
+set /p choice="%M_PROMPT% (1-4): "
 
 set "TARGETS="
 if "%choice%"=="1" set "TARGETS=%X64_FILES%"
 if "%choice%"=="2" set "TARGETS=%X86_FILES%"
 if "%choice%"=="3" set "TARGETS=%X64_FILES% %X86_FILES%"
 if defined TARGETS goto op_download
-if "%choice%"=="4" goto end
+if "%choice%"=="4" goto quit
 
-echo [ERROR] –³Œø‚È”Ô†‚Å‚·B1-4‚Ì‚¢‚¸‚ê‚©‚ğ“ü—Í‚µ‚Ä‚­‚¾‚³‚¢B
+set "_m=[ERROR] %M_INVALID% 1-4"
+call :say _m
 timeout /t 2 >nul
 goto menu
 
 :: ============================================================
-:: 3. ƒIƒyƒŒ[ƒVƒ‡ƒ“Eƒnƒ“ƒhƒ‰
+:: 3. ã‚ªãƒšãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ãƒ»ãƒãƒ³ãƒ‰ãƒ©
 :: ============================================================
 :op_download
 echo.
@@ -59,24 +71,30 @@ for %%t in (%TARGETS%) do (
     for /f "tokens=1,2 delims=:" %%a in ("%%t") do call :download_file "%%a" "%%b"
 )
 echo -------------------------------------------
-if %fail_count% equ 0 (
-    echo [SUCCESS] ‚·‚×‚Ä‚Ìƒtƒ@ƒCƒ‹‚ğ€”õ‚µ‚Ü‚µ‚½B
-    echo ‚±‚ÌƒtƒHƒ‹ƒ_‚²‚ÆAƒIƒtƒ‰ƒCƒ“‚Ì PC ‚ÉƒRƒs[‚µ‚Ä‚­‚¾‚³‚¢B
-) else (
-    echo [WARNING] %fail_count% ŒÂ‚Ìƒtƒ@ƒCƒ‹‚ğ€”õ‚Å‚«‚Ü‚¹‚ñ‚Å‚µ‚½B
-    echo ƒlƒbƒgÚ‘±‚ğŠm”F‚µ‚ÄA‚à‚¤ˆê“xÀs‚µ‚Ä‚­‚¾‚³‚¢B
-)
+if %fail_count% equ 0 goto op_download.ok
+set "_m=[WARNING] %M_FAILED_COUNT% %fail_count%"
+call :say _m
+call :say M_RETRY
 pause
 goto menu
 
-:end
+:op_download.ok
+set "_m=[SUCCESS] %M_ALL_READY%"
+call :say _m
+call :say M_COPY_FOLDER
+pause
+goto menu
+
+:: --- çµ‚äº† (ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã‚’å®Ÿè¡Œå‰ã«æˆ»ã™) ---
+:quit
+if defined ORIG_CP chcp %ORIG_CP% >nul
 exit /b
 
 :: ============================================================
-:: 4. ƒTƒuƒ‹[ƒ`ƒ“
+:: 4. ã‚µãƒ–ãƒ«ãƒ¼ãƒãƒ³
 :: ============================================================
 
-:: --- 1ƒtƒ@ƒCƒ‹‚ğ€”õ‚·‚é (ˆø”: ƒtƒ@ƒCƒ‹–¼, SHA256)BŒ‹‰Ê‚Í ok_count / fail_count ‚É‰ÁZ‚·‚é ---
+:: --- 1ãƒ•ã‚¡ã‚¤ãƒ«ã‚’æº–å‚™ã™ã‚‹ (å¼•æ•°: ãƒ•ã‚¡ã‚¤ãƒ«å, SHA256)ã€‚çµæœã¯ ok_count / fail_count ã«åŠ ç®—ã™ã‚‹ ---
 :download_file
 set "DEST=%SCRIPT_DIR%%~1"
 call :verify "%DEST%" "%~2"
@@ -85,11 +103,12 @@ if %errorlevel% equ 0 (
     set /a ok_count+=1
     exit /b 0
 )
-:: ˆê’v‚µ‚È‚¢Šù‘¶ƒtƒ@ƒCƒ‹‚Í Edge Remover.bat ‚Å‚àg‚í‚ê‚È‚¢‚½‚ßÁ‚µ‚Ä‚¨‚­
+:: ä¸€è‡´ã—ãªã„æ—¢å­˜ãƒ•ã‚¡ã‚¤ãƒ«ã¯ Edge Remover.bat ã§ã‚‚ä½¿ã‚ã‚Œãªã„ãŸã‚æ¶ˆã—ã¦ãŠã
 del /f /q "%DEST%" >nul 2>&1
 
-echo  [....]   %~1 ‚ğƒ_ƒEƒ“ƒ[ƒh’†...
-:: “r’†‚Å¸”s‚µ‚Ä‚à‰ó‚ê‚½ƒtƒ@ƒCƒ‹‚ªc‚ç‚È‚¢‚æ‚¤ .part ‚É—‚Æ‚µ‚Ä‚©‚ç’u‚«Š·‚¦‚é
+set "_m= [....]   %~1 - %M_DOWNLOADING%"
+call :say _m
+:: é€”ä¸­ã§å¤±æ•—ã—ã¦ã‚‚å£Šã‚ŒãŸãƒ•ã‚¡ã‚¤ãƒ«ãŒæ®‹ã‚‰ãªã„ã‚ˆã† .part ã«è½ã¨ã—ã¦ã‹ã‚‰ç½®ãæ›ãˆã‚‹
 del /f /q "%DEST%.part" >nul 2>&1
 powershell -noprofile -c "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; [Net.WebClient]::new().DownloadFile('%SRC_URL%/%~1', '%DEST%.part')" >nul 2>&1
 if %errorlevel% neq 0 goto _download_file.fail
@@ -107,8 +126,72 @@ echo  [FAILED] %~1
 set /a fail_count+=1
 exit /b 1
 
-:: --- ƒtƒ@ƒCƒ‹‚ª‘¶İ‚µ SHA256 ‚ªˆê’v‚·‚ê‚Î 0 ‚ğ•Ô‚· (ˆø”: ƒpƒX, SHA256) ---
+:: --- ãƒ•ã‚¡ã‚¤ãƒ«ãŒå­˜åœ¨ã— SHA256 ãŒä¸€è‡´ã™ã‚Œã° 0 ã‚’è¿”ã™ (å¼•æ•°: ãƒ‘ã‚¹, SHA256) ---
 :verify
 if not exist "%~1" exit /b 1
 powershell -noprofile -c "Import-Module Microsoft.PowerShell.Utility; exit ((Get-FileHash -LiteralPath '%~1' -Algorithm SHA256).Hash.ToLower() -ne '%~2')" >nul 2>&1
 exit /b %errorlevel%
+
+:: --- ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸å¤‰æ•°ã®å†…å®¹ã‚’è¡¨ç¤ºã™ã‚‹ (å¼•æ•°: å¤‰æ•°å)ã€‚è¨˜å·ã‚’å®‰å…¨ã«è¡¨ç¤ºã™ã‚‹ãŸã‚ã€ã“ã“ã ã‘é…å»¶å±•é–‹ã‚’æœ‰åŠ¹ã«ã™ã‚‹ ---
+:say
+setlocal enabledelayedexpansion
+echo(!%~1!
+endlocal
+exit /b 0
+
+:: --- è¡¨ç¤ºè¨€èªã®æ±ºå®šã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã®åˆ‡ã‚Šæ›¿ãˆ (å¼•æ•°: ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®å¼•æ•°) ---
+:: ä»•æ§˜: README.md#è¡¨ç¤ºè¨€èªæ—¥æœ¬èª--english
+:init_lang
+set "ORIG_CP="
+for /f "tokens=2 delims=:." %%c in ('chcp') do set /a "ORIG_CP=%%c" >nul 2>&1
+chcp 65001 >nul
+set "UI_LANG="
+:init_lang.args
+if "%~1"=="" goto init_lang.detect
+if /i "%~1"=="-lang" (
+    if /i "%~2"=="ja" set "UI_LANG=ja"
+    if /i "%~2"=="en" set "UI_LANG=en"
+    shift
+)
+shift
+goto init_lang.args
+:init_lang.detect
+if not defined UI_LANG for /f %%l in ('powershell -noprofile -c "(Get-UICulture).TwoLetterISOLanguageName" 2^>nul') do set "UI_LANG=%%l"
+if /i not "%UI_LANG%"=="ja" set "UI_LANG=en"
+call :lang_%UI_LANG%
+exit /b 0
+
+:: ============================================================
+:: 5. ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ (æ—¥æœ¬èª / English)ã€‚ä¸¡æ–¹ã«åŒã˜å¤‰æ•°ã‚’å®šç¾©ã™ã‚‹ã€‚! ^ " ã¯ä½¿ã‚ãªã„
+:: ============================================================
+:lang_ja
+set "M_HEADER=   Edge Remover ã‚ªãƒ•ãƒ©ã‚¤ãƒ³ç”¨ãƒ•ã‚¡ã‚¤ãƒ«ã®æº–å‚™"
+set "M_SAVE_TO=ä¿å­˜å…ˆ:"
+set "M_MENU1=64bit ç”¨ã‚’ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰"
+set "M_MENU2=32bit ç”¨ã‚’ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰"
+set "M_MENU3=64bit ç”¨ã¨ 32bit ç”¨ã®ä¸¡æ–¹ã‚’ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰"
+set "M_MENU4=çµ‚äº†"
+set "M_PROMPT=ç•ªå·ã‚’é¸æŠã—ã¦ãã ã•ã„"
+set "M_INVALID=ç„¡åŠ¹ãªç•ªå·ã§ã™ã€‚æ¬¡ã®ç¯„å›²ã§å…¥åŠ›ã—ã¦ãã ã•ã„:"
+set "M_DOWNLOADING=ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰ä¸­..."
+set "M_FAILED_COUNT=æº–å‚™ã§ããªã‹ã£ãŸãƒ•ã‚¡ã‚¤ãƒ«ã®æ•°:"
+set "M_RETRY=ãƒãƒƒãƒˆæ¥ç¶šã‚’ç¢ºèªã—ã¦ã€ã‚‚ã†ä¸€åº¦å®Ÿè¡Œã—ã¦ãã ã•ã„ã€‚"
+set "M_ALL_READY=ã™ã¹ã¦ã®ãƒ•ã‚¡ã‚¤ãƒ«ã‚’æº–å‚™ã—ã¾ã—ãŸã€‚"
+set "M_COPY_FOLDER=ã“ã®ãƒ•ã‚©ãƒ«ãƒ€ã”ã¨ã€ã‚ªãƒ•ãƒ©ã‚¤ãƒ³ã® PC ã«ã‚³ãƒ”ãƒ¼ã—ã¦ãã ã•ã„ã€‚"
+exit /b 0
+
+:lang_en
+set "M_HEADER=   Edge Remover - Prepare Files for Offline Use"
+set "M_SAVE_TO=Save to:"
+set "M_MENU1=Download the 64-bit files"
+set "M_MENU2=Download the 32-bit files"
+set "M_MENU3=Download both the 64-bit and 32-bit files"
+set "M_MENU4=Exit"
+set "M_PROMPT=Select a number"
+set "M_INVALID=Invalid number. Enter a number in this range:"
+set "M_DOWNLOADING=downloading..."
+set "M_FAILED_COUNT=Files that could not be prepared:"
+set "M_RETRY=Check the network connection and run the tool again."
+set "M_ALL_READY=All files are ready."
+set "M_COPY_FOLDER=Copy this whole folder to the offline PC."
+exit /b 0

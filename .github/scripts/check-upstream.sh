@@ -31,9 +31,11 @@ pins=$(grep -ahoE "Remove-MS-Edge/(tree/)?[0-9a-f]{40}" "${PIN_FILES[@]}" | grep
 if [ "$(printf '%s\n' "$pins" | wc -l)" -ne 1 ]; then
   echo "::error::固定コミットがファイル間で一致していません: $(echo $pins)"; exit 1
 fi
-if ! grep -q "${pins:0:8}" "$DIR/README.md"; then
-  echo "::error::README.md に固定コミット ${pins:0:8} が書かれていません"; exit 1
-fi
+for f in "$DIR/README.md" "$DIR/README.en.md"; do
+  if ! grep -q "${pins:0:8}" "$f"; then
+    echo "::error::$f に固定コミット ${pins:0:8} が書かれていません"; exit 1
+  fi
+done
 
 declare -A cur_hash
 names=()
@@ -100,7 +102,7 @@ $commits
 $rows
 ### 取り込む場合の作業
 - [ ] 差分を確認し、必要な変更を \`06_edge-remover/Edge Remover.bat\` に移植する
-- [ ] 固定コミットを \`$head\` に、SHA256 を上の表の値に更新する（\`Edge Remover.bat\`・\`Download Offline Files.bat\`・\`DOWNLOADS.txt\`・\`README.md\`）
+- [ ] 固定コミットを \`$head\` に、SHA256 を上の表の値に更新する（\`Edge Remover.bat\`・\`Download Offline Files.bat\`・\`DOWNLOADS.txt\`・\`README.md\`。固定コミットは \`README.en.md\` も）
 - [ ] VM などで各モードの動作を確認する
 
 取り込まない場合は、理由を書いてこの Issue を閉じてください（同じコミットでは再度 Issue を立てません）。

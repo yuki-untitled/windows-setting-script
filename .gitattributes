@@ -1,6 +1,6 @@
-# 仕様: README.md#開発時の決まり / README.md#配布用-zipgithub-releases
+# 仕様: README.md#-開発時の決まり / README.md#配布用-zipgithub-releases
 
-# .bat (CP932・CRLF) と DOWNLOADS.txt (UTF-8・CRLF) は保存されたバイト列のまま扱い、改行変換をしない
+# .bat と DOWNLOADS.txt (UTF-8 BOM なし・CRLF) は保存されたバイト列のまま扱い、改行変換をしない
 *.bat -text
 06_edge-remover/DOWNLOADS.txt -text
 

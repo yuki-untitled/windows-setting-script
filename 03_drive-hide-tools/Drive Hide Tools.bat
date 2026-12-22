@@ -2,43 +2,49 @@
 setlocal enabledelayedexpansion
 title Drive Hide Tools (Multi-Selection Fix)
 
-:: d—l: 03_drive-hide-tools/README.md
+:: ä»•æ§˜: 03_drive-hide-tools/README.md
+:: è¡¨ç¤ºè¨€èª: README.md#è¡¨ç¤ºè¨€èªæ—¥æœ¬èª--english (ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã¯æœ«å°¾ã® :lang_ja / :lang_en)
 
 :: ============================================================
-:: 1. ÀsƒXƒR[ƒv‚Ì”»’èiŠÇ—Ò: HKLM / ’Êí: HKCUj
+:: 0. è¡¨ç¤ºè¨€èªã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸
+:: ============================================================
+call :init_lang %*
+
+:: ============================================================
+:: 1. å®Ÿè¡Œã‚¹ã‚³ãƒ¼ãƒ—ã®åˆ¤å®šï¼ˆç®¡ç†è€…: HKLM / é€šå¸¸: HKCUï¼‰
 :: ============================================================
 openfiles >nul 2>&1
 if %errorlevel% equ 0 (
     set "ROOT_KEY=HKEY_LOCAL_MACHINE"
-    set "MSG_SCOPE=ƒVƒXƒeƒ€’PˆÊ (‘Sƒ†[ƒU[)"
+    set "MSG_SCOPE=!M_SCOPE_MACHINE!"
 ) else (
     set "ROOT_KEY=HKEY_CURRENT_USER"
-    set "MSG_SCOPE=ƒ†[ƒU[’PˆÊ (Àsƒ†[ƒU[‚Ì‚İ)"
+    set "MSG_SCOPE=!M_SCOPE_USER!"
 )
 
 :: ============================================================
-:: 2. ƒƒCƒ“ƒƒjƒ…[
+:: 2. ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼
 :: ============================================================
 :menu
 cls
 echo ===========================================
-echo    ƒhƒ‰ƒCƒu”ñ•\¦İ’è (Drive Hide Tools)
+echo    !M_HEADER!
 echo ===========================================
-echo  Œ»İ‚Ìƒ‚[ƒh: %MSG_SCOPE%
+echo  !M_MODE! !MSG_SCOPE!
 echo -------------------------------------------
-echo  ”ñ•\¦‚É‚·‚éƒhƒ‰ƒCƒu•¶š‚ğ“ü—Í‚µ‚Ä‚­‚¾‚³‚¢
-echo  •¡”‚Ìê‡‚ÍƒXƒy[ƒXAƒJƒ“ƒ}‚Å‹æØ‚Á‚Ä‚­‚¾‚³‚¢
-echo  (—á: "O R" / "D,E")
+echo  !M_GUIDE1!
+echo  !M_GUIDE2!
+echo  !M_GUIDE3!
 echo.
-echo  “Á•Ê‚ÈƒRƒ}ƒ“ƒh:
-echo    [0]     İ’è‚ğƒŠƒZƒbƒgi‘Sƒhƒ‰ƒCƒu‚ğ•\¦j
-echo    [quit]  I—¹
+echo  !M_SPECIAL!
+echo    [0]     !M_CMD_RESET!
+echo    [quit]  !M_CMD_QUIT!
 echo -------------------------------------------
 set "input="
-set /p input="“ü—Í: "
+set /p input="!M_PROMPT!: "
 
 if not defined input goto menu
-if /i "%input%"=="quit" exit /b
+if /i "%input%"=="quit" goto quit
 if "%input%"=="0" (
     set /a final_val=0
     goto apply
@@ -48,7 +54,7 @@ set /a final_val=0
 set "selected_drives="
 
 :: ============================================================
-:: 3. “ü—Í‚Ì‰ğÍi1•¶š‚¸‚Â•ª‰ğ‚µAA-Z ‚ğƒrƒbƒg’l‚Ö•ÏŠ·j
+:: 3. å…¥åŠ›ã®è§£æï¼ˆ1æ–‡å­—ãšã¤åˆ†è§£ã—ã€A-Z ã‚’ãƒ“ãƒƒãƒˆå€¤ã¸å¤‰æ›ï¼‰
 :: ============================================================
 set "temp_input=%input: =%"
 set "temp_input=%temp_input:,=%"
@@ -58,21 +64,21 @@ set /a i=0
 set "char=!temp_input:~%i%,1!"
 if "!char!"=="" goto parse_done
 
-:: A, B, C ƒK[ƒh
+:: A, B, C ã‚¬ãƒ¼ãƒ‰
 set "is_abc=0"
 for %%G in (A B C) do (if /i "!char!"=="%%G" set "is_abc=1")
 
 if "!is_abc!"=="1" (
-    echo [INFO] !char! ƒhƒ‰ƒCƒu‚ÍƒXƒLƒbƒv‚µ‚Ü‚µ‚½B
+    echo [INFO] !M_SKIPPED! !char!
 ) else (
     set /a count=0
     for %%a in (A B C D E F G H I J K L M N O P Q R S T U V W X Y Z) do (
         if /i "!char!"=="%%a" (
-            rem ƒrƒbƒgƒVƒtƒg‰‰Z‚Å—İÏ (|= ‚ğg—p)
+            rem ãƒ“ãƒƒãƒˆã‚·ãƒ•ãƒˆæ¼”ç®—ã§ç´¯ç© (|= ã‚’ä½¿ç”¨)
             set /a "bit_val=1 << count"
             set /a "final_val|=bit_val"
             set "selected_drives=!selected_drives!!char! "
-            echo [OK] !char! ƒhƒ‰ƒCƒu‚ğŒvZ‚ÉŠÜ‚ß‚Ü‚µ‚½B
+            echo [OK] !M_ADDED! !char!
         )
         set /a count+=1
     )
@@ -82,58 +88,152 @@ set /a i+=1
 goto parse_loop
 
 :parse_done
-:: —LŒø‚Èƒhƒ‰ƒCƒu‚ª1‚Â‚à–³‚¢“ü—Í‚Í NoDrives=0i‘S•\¦j‚Æ‹æ•Ê‚Å‚«‚È‚¢‚½‚ß’e‚­
+:: æœ‰åŠ¹ãªãƒ‰ãƒ©ã‚¤ãƒ–ãŒ1ã¤ã‚‚ç„¡ã„å…¥åŠ›ã¯ NoDrives=0ï¼ˆå…¨è¡¨ç¤ºï¼‰ã¨åŒºåˆ¥ã§ããªã„ãŸã‚å¼¾ã
 if %final_val% equ 0 (
     echo.
-    echo [ERROR] —LŒø‚Èƒhƒ‰ƒCƒu•¶š‚ª‚ ‚è‚Ü‚¹‚ñBA-C ‚ğœ‚­ A-Z ‚ğw’è‚µ‚Ä‚­‚¾‚³‚¢B
+    echo [ERROR] !M_NO_VALID!
     pause
     goto menu
 )
 
 :: ============================================================
-:: 4. ƒŒƒWƒXƒgƒŠ‘‚«‚İ
+:: 4. ãƒ¬ã‚¸ã‚¹ãƒˆãƒªæ›¸ãè¾¼ã¿
 :: ============================================================
 :apply
 echo.
-echo ‘‚«‚İæ: %ROOT_KEY%
+echo !M_TARGET! %ROOT_KEY%
 
 set "REG_PATH=%ROOT_KEY%\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer"
 reg add "%REG_PATH%" /v NoDrives /t REG_DWORD /d %final_val% /f >nul 2>&1
 
 if %errorlevel% neq 0 (
     echo.
-    echo [ERROR] ‘‚«‚İ‚É¸”s‚µ‚Ü‚µ‚½B
-    echo ˆÈ‰º‚ğŠm”F‚µ‚Ä‚­‚¾‚³‚¢:
-    echo  - ŠÇ—ÒŒ ŒÀ‚Å‚±‚ÌƒvƒƒOƒ‰ƒ€‚ğÀs‚µ‚Ä‚¢‚é‚©
-    echo  - ƒhƒ‰ƒCƒu•¶š‚Ì“ü—Í‚ª³‚µ‚¢‚©
+    echo [ERROR] !M_WRITE_FAILED!
+    echo !M_CHECK_LIST!
+    echo  - !M_CHECK_ADMIN!
+    echo  - !M_CHECK_INPUT!
     pause
     goto menu
 )
 
 echo.
 if %final_val% equ 0 (
-    echo [SUCCESS] İ’è‚ğƒŠƒZƒbƒg‚µ‚Ü‚µ‚½B
-    echo ‚·‚×‚Ä‚Ìƒhƒ‰ƒCƒu‚ª•\¦‚³‚ê‚Ü‚·B
+    echo [SUCCESS] !M_RESET_DONE!
+    echo !M_RESET_NOTE!
 ) else (
-    echo [SUCCESS] İ’è‚ªŠ®—¹‚µ‚Ü‚µ‚½B
-    echo ”ñ•\¦ƒhƒ‰ƒCƒu: %selected_drives%
-    echo w’è‚³‚ê‚½ƒhƒ‰ƒCƒu‚ª”ñ•\¦‚É‚È‚è‚Ü‚·B
-    echo ŒvZŒ‹‰ÊiƒŒƒWƒXƒgƒŠ’lj: %final_val%
+    echo [SUCCESS] !M_SET_DONE!
+    echo !M_HIDDEN_DRIVES! %selected_drives%
+    echo !M_SET_NOTE!
+    echo !M_REG_VALUE! %final_val%
 )
 
 echo -------------------------------------------
 echo.
 
 :: ============================================================
-:: 5. ƒGƒNƒXƒvƒ[ƒ‰[Ä‹N“®
+:: 5. ã‚¨ã‚¯ã‚¹ãƒ—ãƒ­ãƒ¼ãƒ©ãƒ¼å†èµ·å‹•
 :: ============================================================
 set "refresh="
-set /p refresh="ƒGƒNƒXƒvƒ[ƒ‰[‚ğÄ‹N“®‚µ‚Ä”½‰f‚µ‚Ü‚·‚©H (Y/N): "
+set /p refresh="!M_ASK_RESTART! (Y/N): "
 if /i "%refresh%"=="Y" (
     taskkill /f /im explorer.exe >nul 2>&1
     start explorer.exe
 )
 
-echo ƒƒjƒ…[‚É–ß‚è‚Ü‚·...
+echo !M_BACK!
 timeout /t 2 >nul
 goto menu
+
+:: --- çµ‚äº† (ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã‚’å®Ÿè¡Œå‰ã«æˆ»ã™) ---
+:quit
+if defined ORIG_CP chcp %ORIG_CP% >nul
+exit /b
+
+:: ============================================================
+:: 6. ã‚µãƒ–ãƒ«ãƒ¼ãƒãƒ³
+:: ============================================================
+
+:: --- è¡¨ç¤ºè¨€èªã®æ±ºå®šã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã®åˆ‡ã‚Šæ›¿ãˆ (å¼•æ•°: ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®å¼•æ•°) ---
+:: ä»•æ§˜: README.md#è¡¨ç¤ºè¨€èªæ—¥æœ¬èª--english
+:init_lang
+set "ORIG_CP="
+for /f "tokens=2 delims=:." %%c in ('chcp') do set /a "ORIG_CP=%%c" >nul 2>&1
+chcp 65001 >nul
+set "UI_LANG="
+:init_lang.args
+if "%~1"=="" goto init_lang.detect
+if /i "%~1"=="-lang" (
+    if /i "%~2"=="ja" set "UI_LANG=ja"
+    if /i "%~2"=="en" set "UI_LANG=en"
+    shift
+)
+shift
+goto init_lang.args
+:init_lang.detect
+if not defined UI_LANG for /f %%l in ('powershell -noprofile -c "(Get-UICulture).TwoLetterISOLanguageName" 2^>nul') do set "UI_LANG=%%l"
+if /i not "%UI_LANG%"=="ja" set "UI_LANG=en"
+call :lang_%UI_LANG%
+exit /b 0
+
+:: ============================================================
+:: 7. ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ (æ—¥æœ¬èª / English)ã€‚ä¸¡æ–¹ã«åŒã˜å¤‰æ•°ã‚’å®šç¾©ã™ã‚‹ã€‚! ^ " ã¯ä½¿ã‚ãªã„
+:: ============================================================
+:lang_ja
+set "M_SCOPE_MACHINE=ã‚·ã‚¹ãƒ†ãƒ å˜ä½ (å…¨ãƒ¦ãƒ¼ã‚¶ãƒ¼)"
+set "M_SCOPE_USER=ãƒ¦ãƒ¼ã‚¶ãƒ¼å˜ä½ (å®Ÿè¡Œãƒ¦ãƒ¼ã‚¶ãƒ¼ã®ã¿)"
+set "M_HEADER=ãƒ‰ãƒ©ã‚¤ãƒ–éè¡¨ç¤ºè¨­å®š (Drive Hide Tools)"
+set "M_MODE=ç¾åœ¨ã®ãƒ¢ãƒ¼ãƒ‰:"
+set "M_GUIDE1=éè¡¨ç¤ºã«ã™ã‚‹ãƒ‰ãƒ©ã‚¤ãƒ–æ–‡å­—ã‚’å…¥åŠ›ã—ã¦ãã ã•ã„"
+set "M_GUIDE2=è¤‡æ•°ã®å ´åˆã¯ã‚¹ãƒšãƒ¼ã‚¹ã€ã‚«ãƒ³ãƒã§åŒºåˆ‡ã£ã¦ãã ã•ã„"
+set "M_GUIDE3=(ä¾‹: O R / D,E)"
+set "M_SPECIAL=ç‰¹åˆ¥ãªã‚³ãƒãƒ³ãƒ‰:"
+set "M_CMD_RESET=è¨­å®šã‚’ãƒªã‚»ãƒƒãƒˆï¼ˆå…¨ãƒ‰ãƒ©ã‚¤ãƒ–ã‚’è¡¨ç¤ºï¼‰"
+set "M_CMD_QUIT=çµ‚äº†"
+set "M_PROMPT=å…¥åŠ›"
+set "M_SKIPPED=ã‚¹ã‚­ãƒƒãƒ—ã—ãŸãƒ‰ãƒ©ã‚¤ãƒ–:"
+set "M_ADDED=å¯¾è±¡ã«è¿½åŠ ã—ãŸãƒ‰ãƒ©ã‚¤ãƒ–:"
+set "M_NO_VALID=æœ‰åŠ¹ãªãƒ‰ãƒ©ã‚¤ãƒ–æ–‡å­—ãŒã‚ã‚Šã¾ã›ã‚“ã€‚A-C ã‚’é™¤ã A-Z ã‚’æŒ‡å®šã—ã¦ãã ã•ã„ã€‚"
+set "M_TARGET=æ›¸ãè¾¼ã¿å…ˆ:"
+set "M_WRITE_FAILED=æ›¸ãè¾¼ã¿ã«å¤±æ•—ã—ã¾ã—ãŸã€‚"
+set "M_CHECK_LIST=ä»¥ä¸‹ã‚’ç¢ºèªã—ã¦ãã ã•ã„:"
+set "M_CHECK_ADMIN=ç®¡ç†è€…æ¨©é™ã§ã“ã®ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã‚’å®Ÿè¡Œã—ã¦ã„ã‚‹ã‹"
+set "M_CHECK_INPUT=ãƒ‰ãƒ©ã‚¤ãƒ–æ–‡å­—ã®å…¥åŠ›ãŒæ­£ã—ã„ã‹"
+set "M_RESET_DONE=è¨­å®šã‚’ãƒªã‚»ãƒƒãƒˆã—ã¾ã—ãŸã€‚"
+set "M_RESET_NOTE=ã™ã¹ã¦ã®ãƒ‰ãƒ©ã‚¤ãƒ–ãŒè¡¨ç¤ºã•ã‚Œã¾ã™ã€‚"
+set "M_SET_DONE=è¨­å®šãŒå®Œäº†ã—ã¾ã—ãŸã€‚"
+set "M_HIDDEN_DRIVES=éè¡¨ç¤ºãƒ‰ãƒ©ã‚¤ãƒ–:"
+set "M_SET_NOTE=æŒ‡å®šã•ã‚ŒãŸãƒ‰ãƒ©ã‚¤ãƒ–ãŒéè¡¨ç¤ºã«ãªã‚Šã¾ã™ã€‚"
+set "M_REG_VALUE=è¨ˆç®—çµæœï¼ˆãƒ¬ã‚¸ã‚¹ãƒˆãƒªå€¤ï¼‰:"
+set "M_ASK_RESTART=ã‚¨ã‚¯ã‚¹ãƒ—ãƒ­ãƒ¼ãƒ©ãƒ¼ã‚’å†èµ·å‹•ã—ã¦åæ˜ ã—ã¾ã™ã‹ï¼Ÿ"
+set "M_BACK=ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã«æˆ»ã‚Šã¾ã™..."
+exit /b 0
+
+:lang_en
+set "M_SCOPE_MACHINE=Machine-wide (all users)"
+set "M_SCOPE_USER=Per-user (current user only)"
+set "M_HEADER=Drive Hide Tools"
+set "M_MODE=Current mode:"
+set "M_GUIDE1=Enter the drive letters to hide."
+set "M_GUIDE2=Separate multiple letters with spaces or commas."
+set "M_GUIDE3=(e.g. O R / D,E)"
+set "M_SPECIAL=Special commands:"
+set "M_CMD_RESET=Reset (show all drives)"
+set "M_CMD_QUIT=Exit"
+set "M_PROMPT=Input"
+set "M_SKIPPED=Skipped drive:"
+set "M_ADDED=Added drive:"
+set "M_NO_VALID=No valid drive letters. Specify letters from A-Z except A-C."
+set "M_TARGET=Writing to:"
+set "M_WRITE_FAILED=Failed to write the setting."
+set "M_CHECK_LIST=Check the following:"
+set "M_CHECK_ADMIN=The tool is running with the required permissions"
+set "M_CHECK_INPUT=The drive letters are correct"
+set "M_RESET_DONE=The setting was reset."
+set "M_RESET_NOTE=All drives will be shown."
+set "M_SET_DONE=The setting was applied."
+set "M_HIDDEN_DRIVES=Hidden drives:"
+set "M_SET_NOTE=The specified drives will be hidden."
+set "M_REG_VALUE=Registry value:"
+set "M_ASK_RESTART=Restart File Explorer to apply the change?"
+set "M_BACK=Returning to the menu..."
+exit /b 0

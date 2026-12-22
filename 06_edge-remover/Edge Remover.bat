@@ -2,15 +2,21 @@
 setlocal disabledelayedexpansion
 title Edge Remover
 
-:: Žd—l: 06_edge-remover/README.md
-:: o“T: ShadowWhisperer/Remove-MS-Edge (CC0 1.0) Batch/Both.bat, Edge.bat, Edge-Appx.bat @ 79146734
-:: ’ˆÓ: –„‚ßž‚Ý PowerShell ƒR[ƒh‚ª "!" ‚ðŽg‚¤‚½‚ß enabledelayedexpansion ‚Í—LŒø‚É‚µ‚È‚¢
+:: ä»•æ§˜: 06_edge-remover/README.md
+:: è¡¨ç¤ºè¨€èªž: README.md#è¡¨ç¤ºè¨€èªžæ—¥æœ¬èªž--english (ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã¯æœ«å°¾ã® :lang_ja / :lang_enã€‚è¡¨ç¤ºã¯ :say ã§è¡Œã†)
+:: å‡ºå…¸: ShadowWhisperer/Remove-MS-Edge (CC0 1.0) Batch/Both.bat, Edge.bat, Edge-Appx.bat @ 79146734
+:: æ³¨æ„: åŸ‹ã‚è¾¼ã¿ PowerShell ã‚³ãƒ¼ãƒ‰ãŒ "!" ã‚’ä½¿ã†ãŸã‚ enabledelayedexpansion ã¯æœ‰åŠ¹ã«ã—ãªã„
 
-:: 32bit cmd ‚©‚ç‹N“®‚³‚ê‚½ê‡‚Í 64bit cmd ‚ÅÄŽÀs‚·‚é (WOW64 ƒŠƒ_ƒCƒŒƒNƒg‚ÅƒpƒX‚ª‚¸‚ê‚é‚½‚ß)
+:: 32bit cmd ã‹ã‚‰èµ·å‹•ã•ã‚ŒãŸå ´åˆã¯ 64bit cmd ã§å†å®Ÿè¡Œã™ã‚‹ (WOW64 ãƒªãƒ€ã‚¤ãƒ¬ã‚¯ãƒˆã§ãƒ‘ã‚¹ãŒãšã‚Œã‚‹ãŸã‚)
 if defined PROCESSOR_ARCHITEW6432 "%WinDir%\SysNative\cmd.exe" /c ""%~f0" %*" & exit /b
 
 :: ============================================================
-:: 1. ŠÂ‹«Ý’è
+:: 0. è¡¨ç¤ºè¨€èªžã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ / å¼•æ•° (-lang ã¨ -debug ã¯é †ä¸åŒ)
+:: ============================================================
+call :init_lang %*
+
+:: ============================================================
+:: 1. ç’°å¢ƒè¨­å®š
 :: ============================================================
 set "SCRIPT_DIR=%~dp0"
 set "DBG_LOG=%~dpn0_dbg.log"
@@ -19,7 +25,7 @@ set "ISSUE_NETWORK=3"
 set "ISSUE_DOWNLOAD=4"
 set "ISSUE_HASH=5"
 
-:: •K—vƒtƒ@ƒCƒ‹‚ÌŽæ“¾Œ³ (ƒRƒ~ƒbƒgŒÅ’èBURL ‚ÆƒnƒbƒVƒ…‚ÍŽd—l‚Ì•\EDOWNLOADS.txt ‚Æˆê’v‚³‚¹‚é)
+:: å¿…è¦ãƒ•ã‚¡ã‚¤ãƒ«ã®å–å¾—å…ƒ (ã‚³ãƒŸãƒƒãƒˆå›ºå®šã€‚URL ã¨ãƒãƒƒã‚·ãƒ¥ã¯ä»•æ§˜ã®è¡¨ãƒ»DOWNLOADS.txt ã¨ä¸€è‡´ã•ã›ã‚‹)
 set "SRC_URL=https://raw.githubusercontent.com/ShadowWhisperer/Remove-MS-Edge/79146734e1b901d7709357bcb8c177475d672084/_Source"
 set "WV2_GUID={F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
@@ -28,17 +34,18 @@ set "REG_APPX_STORE=HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllU
 set "REG32_APPX_STORE=HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore"
 set "LOC_APPREPO_DB=%AllUsersProfile%\Microsoft\Windows\AppRepository\StateRepository-Machine.srd"
 
-:: ƒƒOƒŒƒxƒ‹ (Žd—l: 06_edge-remover/README.md#‘O’ñðŒ‚Æ§–ñ)
-if /i "%~1"=="-debug" (call :log_lvl.debug) else (call :log_lvl.none)
+:: ãƒ­ã‚°ãƒ¬ãƒ™ãƒ« (ä»•æ§˜: 06_edge-remover/README.md#å‰ææ¡ä»¶ã¨åˆ¶ç´„)
+if defined ARG_DEBUG (call :log_lvl.debug) else (call :log_lvl.none)
 
 :: ============================================================
-:: 2. ‘O’ñƒ`ƒFƒbƒN (ƒA[ƒLƒeƒNƒ`ƒƒ / ŠÇ—ŽÒŒ ŒÀ)
+:: 2. å‰æãƒã‚§ãƒƒã‚¯ (ã‚¢ãƒ¼ã‚­ãƒ†ã‚¯ãƒãƒ£ / ç®¡ç†è€…æ¨©é™)
 :: ============================================================
 if /i "%PROCESSOR_ARCHITECTURE%"=="AMD64" goto arch.amd64
 if /i "%PROCESSOR_ARCHITECTURE%"=="x86" goto arch.x86
-echo [ERROR] %PROCESSOR_ARCHITECTURE% ‚É‚Í‘Î‰ž‚µ‚Ä‚¢‚Ü‚¹‚ñBx64 / x86 ‚Ì‚Ý‘Î‰ž‚Å‚·B
+set "_m=[ERROR] %M_ARCH_UNSUPPORTED% %PROCESSOR_ARCHITECTURE%"
+call :say _m
 pause
-exit /b
+goto quit
 
 :arch.amd64
 set "ARCH=x64"
@@ -56,97 +63,113 @@ goto arch.done
 
 :arch.done
 openfiles >nul 2>&1
-if %errorlevel% neq 0 (
-    echo [ERROR] ‰EƒNƒŠƒbƒN‚µ‚ÄuŠÇ—ŽÒ‚Æ‚µ‚ÄŽÀsv‚µ‚Ä‚­‚¾‚³‚¢B
-    pause
-    exit /b
-)
+if %errorlevel% equ 0 goto admin.ok
+set "_m=[ERROR] %M_NEED_ADMIN%"
+call :say _m
+pause
+goto quit
 
-:: AppX ‚Ìƒ†[ƒU[’PˆÊ‚ÌŒãˆ—‚ÍŽÀsƒAƒJƒEƒ“ƒg‚ª‘ÎÛ
+:admin.ok
+:: AppX ã®ãƒ¦ãƒ¼ã‚¶ãƒ¼å˜ä½ã®å¾Œå‡¦ç†ã¯å®Ÿè¡Œã‚¢ã‚«ã‚¦ãƒ³ãƒˆãŒå¯¾è±¡
 for /f "skip=1 tokens=1,2 delims=," %%a in ('whoami /user /fo csv') do set "USER_SID=%%~b"
-echo [env] ARCH: %ARCH%; USER_SID: %USER_SID%; x86ProgramsFolder: %x86ProgramsFolder% %bat_dbg%
+echo [env] ARCH: %ARCH%; USER_SID: %USER_SID%; x86ProgramsFolder: %x86ProgramsFolder%; UI_LANG: %UI_LANG% %bat_dbg%
 
 :: ============================================================
-:: 3. ƒƒCƒ“ƒƒjƒ…[
+:: 3. ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼
 :: ============================================================
 :menu
 cls
 echo ===========================================
-echo    Microsoft Edge íœƒc[ƒ‹
+call :say M_HEADER
 echo ===========================================
-echo  [1] Edge ‚ðíœ (AppX ”Å‚àŠÜ‚Þ / WebView2 ‚ÍŽc‚·)
-echo      ¨ WebView2 ‚ÉˆË‘¶‚·‚éƒAƒvƒŠ‚Í‚»‚Ì‚Ü‚Ü“®‚­
+set "_m= [1] %M_MENU1%"
+call :say _m
+set "_m=     %M_MENU1_NOTE%"
+call :say _m
 echo.
-echo  [2] Edge ‚Æ WebView2 ‚ðíœ (AppX ”Å‚àŠÜ‚Þ)
-echo      ¨ Xbox / ƒtƒHƒg / ƒ[ƒ‹“™‚Ì WebView2 ˆË‘¶ƒAƒvƒŠ‚ª“®‚©‚È‚­‚È‚é
+set "_m= [2] %M_MENU2%"
+call :say _m
+set "_m=     %M_MENU2_NOTE%"
+call :say _m
 echo.
-echo  [3] AppX ”Å Edge ‚Ì‚Ýíœ (Chromium ”Å Edge ‚Æ WebView2 ‚ÍŽc‚·)
-echo      ¨ Chromium ”Å Edge ‚ðÁ‚µ‚½Œã‚ÉŽc‚Á‚½ AppX ‚Ì‘|œŒü‚¯
+set "_m= [3] %M_MENU3%"
+call :say _m
+set "_m=     %M_MENU3_NOTE%"
+call :say _m
 echo.
-echo  [4] I—¹
+set "_m= [4] %M_MENU4%"
+call :say _m
 echo -------------------------------------------
-echo  ¦ íœ‚ÍŒ³‚É–ß‚¹‚Ü‚¹‚ñBæ‚É Windows Update ‚ð‚·‚×‚Ä“K—p‚µ‚Ä‚­‚¾‚³‚¢B
+set "_m= %M_WARN_IRREVERSIBLE%"
+call :say _m
 echo -------------------------------------------
 set "choice="
-set /p choice="”Ô†‚ð‘I‘ð‚µ‚Ä‚­‚¾‚³‚¢ (1-4): "
+set /p choice="%M_PROMPT% (1-4): "
 
 if "%choice%"=="1" goto op_edge
 if "%choice%"=="2" goto op_both
 if "%choice%"=="3" goto op_appx
-if "%choice%"=="4" goto end
+if "%choice%"=="4" goto quit
 
-echo [ERROR] –³Œø‚È”Ô†‚Å‚·B1-4‚Ì‚¢‚¸‚ê‚©‚ð“ü—Í‚µ‚Ä‚­‚¾‚³‚¢B
+set "_m=[ERROR] %M_INVALID% 1-4"
+call :say _m
 timeout /t 2 >nul
 goto menu
 
 :: ============================================================
-:: 4. ƒIƒyƒŒ[ƒVƒ‡ƒ“Eƒnƒ“ƒhƒ‰
+:: 4. ã‚ªãƒšãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ãƒ»ãƒãƒ³ãƒ‰ãƒ©
 :: ============================================================
-:: Žd—l: 06_edge-remover/README.md#ƒ‚[ƒh•Ê‚Ìíœ‘ÎÛ
+:: ä»•æ§˜: 06_edge-remover/README.md#ãƒ¢ãƒ¼ãƒ‰åˆ¥ã®å‰Šé™¤å¯¾è±¡
 :op_edge
-set "MODE_NAME=Edge (WebView2 ‚ÍŽc‚·)"
+set "MODE_NAME=%M_MODE_EDGE%"
 set "DO_EDGE=1"
 set "DO_WEBVIEW=0"
 goto confirm
 
 :op_both
-set "MODE_NAME=Edge ‚Æ WebView2"
+set "MODE_NAME=%M_MODE_BOTH%"
 set "DO_EDGE=1"
 set "DO_WEBVIEW=1"
 goto confirm
 
 :op_appx
-set "MODE_NAME=AppX ”Å Edge"
+set "MODE_NAME=%M_MODE_APPX%"
 set "DO_EDGE=0"
 set "DO_WEBVIEW=0"
 goto confirm
 
 :confirm
 echo.
+set "_m=%M_CONFIRM_TARGET% %MODE_NAME%"
+call :say _m
 set "answer="
-set /p answer="%MODE_NAME% ‚ðíœ‚µ‚Ü‚·BŒ³‚É–ß‚¹‚Ü‚¹‚ñBŽÀs‚µ‚Ü‚·‚©H (Y/N): "
+set /p answer="%M_CONFIRM% (Y/N): "
 if /i not "%answer%"=="Y" goto menu
 
 echo.
 call :remove_edge
 if %errorlevel% neq 0 goto op_failed
 echo -------------------------------------------
-echo [SUCCESS] %MODE_NAME% ‚Ìíœ‚ªŠ®—¹‚µ‚Ü‚µ‚½B
-echo ƒ^ƒXƒNƒo[‚Ìƒsƒ“—¯‚ß‚ÍAƒGƒNƒXƒvƒ[ƒ‰[‚ÌÄ‹N“®Œã‚ÉÁ‚¦‚Ü‚·B
+set "_m=[SUCCESS] %M_DONE% %MODE_NAME%"
+call :say _m
+call :say M_DONE_NOTE
 pause
 goto menu
 
 :op_failed
 echo -------------------------------------------
-echo [ERROR] íœ‚ð’†Ž~‚µ‚Ü‚µ‚½B‰½‚àíœ‚µ‚Ä‚¢‚Ü‚¹‚ñB
+set "_m=[ERROR] %M_ABORTED%"
+call :say _m
 pause
 goto menu
 
-:end
+:: --- çµ‚äº† (ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã‚’å®Ÿè¡Œå‰ã«æˆ»ã™) ---
+:quit
+if defined ORIG_CP chcp %ORIG_CP% >nul
 exit /b
 
 :: ============================================================
-:: 5. íœˆ— (DO_EDGE / DO_WEBVIEW ‚Å‘ÎÛ‚ðØ‚è‘Ö‚¦‚é)
+:: 5. å‰Šé™¤å‡¦ç† (DO_EDGE / DO_WEBVIEW ã§å¯¾è±¡ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹)
 :: ============================================================
 :remove_edge
 setlocal
@@ -158,8 +181,8 @@ ipconfig | find "IPv" >nul 2>&1
 if %errorlevel% equ 0 set "has_net=1"
 echo has network: %has_net% %bat_dbg%
 
-:: --- 5-1. •K—vƒtƒ@ƒCƒ‹‚Ì€”õ (Žd—l: 06_edge-remover/README.md#•K—v‚Èƒtƒ@ƒCƒ‹‚ÌŽæ“¾) ---
-echo - •K—v‚Èƒtƒ@ƒCƒ‹‚ð€”õ’†...
+:: --- 5-1. å¿…è¦ãƒ•ã‚¡ã‚¤ãƒ«ã®æº–å‚™ (ä»•æ§˜: 06_edge-remover/README.md#å¿…è¦ãªãƒ•ã‚¡ã‚¤ãƒ«ã®å–å¾—) ---
+call :say M_STEP_PREPARE
 if "%DO_EDGE%%DO_WEBVIEW%"=="00" goto prepare.sqlite
 call :file_obtain "setup.%ARCH%.exe" "%SETUP_HASH%" "file_setup" %bat_log%
 if %errorlevel% neq 0 goto prepare.fail
@@ -168,7 +191,7 @@ if %errorlevel% neq 0 goto prepare.fail
 call :file_obtain "System.Data.SQLite.%ARCH%.dll" "%SQLITE_HASH%" "file_SQLite_loc" %bat_log%
 if %errorlevel% neq 0 goto prepare.fail
 
-REM Add-Type ‚Í "System.Data.SQLite.dll" ‚Ì–¼‘O‚Å‚È‚¢‚Æ“Ç‚Ýž‚ß‚È‚¢‚½‚ßAƒA[ƒL–¼‚È‚µ‚Ìƒn[ƒhƒŠƒ“ƒN‚ðì‚é
+REM Add-Type ã¯ "System.Data.SQLite.dll" ã®åå‰ã§ãªã„ã¨èª­ã¿è¾¼ã‚ãªã„ãŸã‚ã€ã‚¢ãƒ¼ã‚­åãªã—ã®ãƒãƒ¼ãƒ‰ãƒªãƒ³ã‚¯ã‚’ä½œã‚‹
 for %%i in ("%file_SQLite_loc%") do set "file_SQLite=%%~dpiSystem.Data.SQLite.dll"
 del /f /q "%file_SQLite%" %bat_log%
 fsutil hardlink create "%file_SQLite%" "%file_SQLite_loc%" %bat_log%
@@ -177,12 +200,13 @@ goto prepare.done
 
 :prepare.fail
 set "rc=%errorlevel%"
-echo [ERROR] •K—v‚Èƒtƒ@ƒCƒ‹‚ðŽæ“¾‚Å‚«‚Ü‚¹‚ñ‚Å‚µ‚½ (%errorinfo%)
+set "_m=[ERROR] %M_PREPARE_FAIL% %errorinfo%"
+call :say _m
 exit /b %rc%
 
 :prepare.done
 
-:: --- 5-2. AppX ƒpƒbƒP[ƒW‚Ì—ñ‹“ (Edge ‚ÌƒAƒ“ƒCƒ“ƒXƒg[ƒ‹‚ÅƒpƒbƒP[ƒW‚àÁ‚¦‚é‚½‚ßæ‚ÉŽæ“¾) ---
+:: --- 5-2. AppX ãƒ‘ãƒƒã‚±ãƒ¼ã‚¸ã®åˆ—æŒ™ (Edge ã®ã‚¢ãƒ³ã‚¤ãƒ³ã‚¹ãƒˆãƒ¼ãƒ«ã§ãƒ‘ãƒƒã‚±ãƒ¼ã‚¸ã‚‚æ¶ˆãˆã‚‹ãŸã‚å…ˆã«å–å¾—) ---
 set "pkgs_pattern=*microsoftedge*"
 set "pkgs_list="
 for /f "delims=" %%p in ('powershell -noprofile -c "$pkgs='';foreach($pkg in (Get-AppxPackage -AllUsers).Where({$_.PackageFullName -like $env:pkgs_pattern})){$pkgs+=' '+[int]$pkg.NonRemovable+$pkg.PackageFullName}$pkgs.Trim()"') do (
@@ -190,9 +214,9 @@ for /f "delims=" %%p in ('powershell -noprofile -c "$pkgs='';foreach($pkg in (Ge
 )
 echo pkgs_list: "%pkgs_list%" %bat_dbg%
 
-:: --- 5-3. ƒAƒ“ƒCƒ“ƒXƒg[ƒ‹ ---
+:: --- 5-3. ã‚¢ãƒ³ã‚¤ãƒ³ã‚¹ãƒˆãƒ¼ãƒ« ---
 if "%DO_EDGE%"=="0" goto uninstall.edge.done
-echo - Edge ‚ðƒAƒ“ƒCƒ“ƒXƒg[ƒ‹’†...
+call :say M_STEP_UNINSTALL_EDGE
 where "%x86ProgramsFolder%\Microsoft\Edge\Application:*" %bat_log%
 if %errorlevel% neq 0 goto uninstall.edge.done
 taskkill /im MicrosoftEdgeUpdate.exe /f /t %bat_log%
@@ -201,7 +225,7 @@ start /w "" "%file_setup%" --uninstall --system-level --force-uninstall %stp_dbg
 :uninstall.edge.done
 
 if "%DO_WEBVIEW%"=="0" goto uninstall.webview.done
-echo - WebView2 ‚ðƒAƒ“ƒCƒ“ƒXƒg[ƒ‹’†...
+call :say M_STEP_UNINSTALL_WV2
 taskkill /im msedgewebview2.exe /f /t %bat_log%
 where "%x86ProgramsFolder%\Microsoft\EdgeWebView\Application:*" %bat_log%
 if %errorlevel% neq 0 goto uninstall.webview.evergreen
@@ -210,7 +234,7 @@ start /w "" "%file_setup%" --uninstall --msedgewebview --system-level --force-un
 
 :uninstall.webview.evergreen
 if not exist "%LOCALAPPDATA%\Microsoft\EdgeWebView\Application\" goto uninstall.webview.done
-echo - WebView2 (ƒ†[ƒU[’PˆÊ) ‚ðƒAƒ“ƒCƒ“ƒXƒg[ƒ‹’†...
+call :say M_STEP_UNINSTALL_WV2_USER
 for /f "delims=" %%d in ('dir /b /ad "%LOCALAPPDATA%\Microsoft\EdgeWebView\Application" 2^>NUL') do (
 	if exist "%LOCALAPPDATA%\Microsoft\EdgeWebView\Application\%%~d\Installer\setup.exe" (
 		start /w "" "%LOCALAPPDATA%\Microsoft\EdgeWebView\Application\%%~d\Installer\setup.exe" --uninstall --msedgewebview --force-uninstall %stp_dbg_arg% %bat_log%
@@ -219,7 +243,7 @@ for /f "delims=" %%d in ('dir /b /ad "%LOCALAPPDATA%\Microsoft\EdgeWebView\Appli
 )
 :uninstall.webview.done
 
-echo - AppX ”Å Edge ‚ðíœ’†...
+call :say M_STEP_APPX
 set "reg_SFT_paths_scn="
 set "reg_CLS_paths_scn="
 REM Registry locations for scan and remove appx keys, max length after batch vars expanding - 8167(8191 - 24; 24 - "set "reg_???_paths_scn="")
@@ -241,9 +265,9 @@ set "reg_CLS_paths_scn=%reg_CLS_paths_scn%\\Local Settings\Software\Microsoft\Wi
 set "reg_CLS_paths_scn=%reg_CLS_paths_scn%\\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData"
 call :appx_unlock_and_delete %bat_log%
 
-:: --- 5-4. Žc‘¶•¨‚Ìíœ ---
+:: --- 5-4. æ®‹å­˜ç‰©ã®å‰Šé™¤ ---
 if "%DO_EDGE%"=="0" goto cleanup.edge.done
-echo - Edge ‚ÌŽc‘¶ƒtƒ@ƒCƒ‹Eƒ^ƒXƒNEƒT[ƒrƒXEƒVƒ‡[ƒgƒJƒbƒg‚ðíœ’†...
+call :say M_STEP_CLEAN_EDGE
 rd /s /q "%x86ProgramsFolder%\Microsoft\Edge" %bat_log%
 if "%DO_WEBVIEW%"=="1" rd /s /q "%x86ProgramsFolder%\Microsoft\EdgeCore" %bat_log%
 if "%DO_WEBVIEW%"=="0" call :edgecore_cleanup %bat_log%
@@ -265,11 +289,11 @@ for /f "skip=1 tokens=7 delims=\" %%k in ('reg query "%REG_USERS_PATH%" /k /f "*
 :cleanup.edge.done
 
 if "%DO_WEBVIEW%"=="0" goto cleanup.webview.done
-echo - WebView2 ‚ÌŽc‘¶ƒtƒHƒ‹ƒ_‚ðíœ’†...
+call :say M_STEP_CLEAN_WV2
 rd /s /q "%x86ProgramsFolder%\Microsoft\EdgeWebView" %bat_log%
 :cleanup.webview.done
 
-echo - AppX ”Å Edge ‚ÌŽc‘¶ƒtƒHƒ‹ƒ_‚ðíœ’†...
+call :say M_STEP_CLEAN_APPX
 for /d %%d in ("%SystemRoot%\SystemApps\Microsoft.MicrosoftEdge*") do (
 	echo dir: "%%~d" %bat_dbg%
 	takeown /f "%%~d" /r /d y %bat_dbg%
@@ -283,11 +307,11 @@ for /d %%d in ("%ProgramFiles%\WindowsApps\Microsoft.MicrosoftEdge*") do (
 	rd /s /q "%%~d" %bat_log%
 )
 
-:: --- 5-5. ’Ç‰Áƒf[ƒ^ (ƒŒƒWƒXƒgƒŠ / System32) ---
+:: --- 5-5. è¿½åŠ ãƒ‡ãƒ¼ã‚¿ (ãƒ¬ã‚¸ã‚¹ãƒˆãƒª / System32) ---
 if "%DO_EDGE%"=="0" goto extra.done
-echo - Edge ‚Ì’Ç‰Áƒf[ƒ^ (ƒŒƒWƒXƒgƒŠ / System32) ‚ðíœ’†...
+call :say M_STEP_EXTRA
 
-REM WebView2 ‚ðŽc‚·ƒ‚[ƒh‚Å‚ÍAEdgeUpdate ‚²‚ÆÁ‚¦‚é WebView2 ‚Ì“o˜^î•ñ‚ð‘Þ”ð‚µ‚ÄŒã‚Å–ß‚·
+REM WebView2 ã‚’æ®‹ã™ãƒ¢ãƒ¼ãƒ‰ã§ã¯ã€EdgeUpdate ã”ã¨æ¶ˆãˆã‚‹ WebView2 ã®ç™»éŒ²æƒ…å ±ã‚’é€€é¿ã—ã¦å¾Œã§æˆ»ã™
 set "wv2_bak_wow=%TEMP%\edge-remover_wv2_wow.reg"
 set "wv2_bak_native=%TEMP%\edge-remover_wv2_native.reg"
 del /f /q "%wv2_bak_wow%" "%wv2_bak_native%" %bat_log%
@@ -330,16 +354,16 @@ for %%f in ("%SystemRoot%\System32\MicrosoftEdge*.exe") do (
 )
 :extra.done
 
-:: --- 5-6. Œã•Ð•t‚¯ (ˆêŽžƒŠƒ“ƒN‚Ìíœ) ---
+:: --- 5-6. å¾Œç‰‡ä»˜ã‘ (ä¸€æ™‚ãƒªãƒ³ã‚¯ã®å‰Šé™¤) ---
 del /f /q "%file_SQLite%" %bat_log%
 echo [remove_edge().done] %bat_dbg%
 exit /b 0
 
 :: ============================================================
-:: 6. ƒTƒuƒ‹[ƒ`ƒ“
+:: 6. ã‚µãƒ–ãƒ«ãƒ¼ãƒãƒ³
 :: ============================================================
 
-:: --- ƒƒOƒŒƒxƒ‹: ’Êí (ƒƒOƒtƒ@ƒCƒ‹‚ðì‚ç‚È‚¢) ---
+:: --- ãƒ­ã‚°ãƒ¬ãƒ™ãƒ«: é€šå¸¸ (ãƒ­ã‚°ãƒ•ã‚¡ã‚¤ãƒ«ã‚’ä½œã‚‰ãªã„) ---
 :log_lvl.none
 set "bat_log=>NUL 2>&1"
 set "bat_dbg=>NUL 2>&1"
@@ -350,7 +374,7 @@ set "stp_dbg_get="
 set "stp_dbg_rst="
 exit /b 0
 
-:: --- ƒƒOƒŒƒxƒ‹: -debug (DBG_LOG ‚É‚·‚×‚Ä‘‚«o‚·BEdge ƒAƒ“ƒCƒ“ƒXƒg[ƒ‰‚ÌƒƒO‚àŽæ‚èž‚Þ) ---
+:: --- ãƒ­ã‚°ãƒ¬ãƒ™ãƒ«: -debug (DBG_LOG ã«ã™ã¹ã¦æ›¸ãå‡ºã™ã€‚Edge ã‚¢ãƒ³ã‚¤ãƒ³ã‚¹ãƒˆãƒ¼ãƒ©ã®ãƒ­ã‚°ã‚‚å–ã‚Šè¾¼ã‚€) ---
 :log_lvl.debug
 set "bat_log=>>"%DBG_LOG%" 2>&1"
 set "bat_dbg=>>"%DBG_LOG%" 2>&1"
@@ -362,8 +386,8 @@ set "stp_dbg_rst=type NUL>"%Temp%\msedge_installer.log""
 echo Edge Remover debug log %date% %time% >"%DBG_LOG%"
 exit /b 0
 
-:: --- •K—vƒtƒ@ƒCƒ‹‚ÌŽæ“¾ (ˆø”: ƒtƒ@ƒCƒ‹–¼, SHA256, Œ‹‰Ê‚Ìƒtƒ‹ƒpƒX‚ð•Ô‚·•Ï”–¼) ---
-:: Žd—l: 06_edge-remover/README.md#•K—v‚Èƒtƒ@ƒCƒ‹‚ÌŽæ“¾
+:: --- å¿…è¦ãƒ•ã‚¡ã‚¤ãƒ«ã®å–å¾— (å¼•æ•°: ãƒ•ã‚¡ã‚¤ãƒ«å, SHA256, çµæžœã®ãƒ•ãƒ«ãƒ‘ã‚¹ã‚’è¿”ã™å¤‰æ•°å) ---
+:: ä»•æ§˜: 06_edge-remover/README.md#å¿…è¦ãªãƒ•ã‚¡ã‚¤ãƒ«ã®å–å¾—
 :file_obtain
 echo [file_obtain()] "%~1" %cll_dbg%
 set "file_path=%SCRIPT_DIR%%~1"
@@ -383,19 +407,19 @@ set "%~3=%file_path%"
 exit /b 0
 
 :_file_obtain.net.fail
-set "errorinfo=%~1: ƒlƒbƒgƒ[ƒN–¢Ú‘±"
+set "errorinfo=%~1: %M_ERR_NET%"
 exit /b %ISSUE_NETWORK%
 
 :_file_obtain.download.fail
-set "errorinfo=%~1: ƒ_ƒEƒ“ƒ[ƒhŽ¸”s"
+set "errorinfo=%~1: %M_ERR_DOWNLOAD%"
 exit /b %ISSUE_DOWNLOAD%
 
 :_file_obtain.hash.fail
 del /f /q "%file_path%"
-set "errorinfo=%~1: SHA256 •sˆê’v"
+set "errorinfo=%~1: %M_ERR_HASH%"
 exit /b %ISSUE_HASH%
 
-:: --- file_path ‚Ìƒtƒ@ƒCƒ‹‚ª‘¶Ý‚µ SHA256 ‚ªˆê’v‚·‚ê‚Î 0 ‚ð•Ô‚· (ˆø”: SHA256) ---
+:: --- file_path ã®ãƒ•ã‚¡ã‚¤ãƒ«ãŒå­˜åœ¨ã— SHA256 ãŒä¸€è‡´ã™ã‚Œã° 0 ã‚’è¿”ã™ (å¼•æ•°: SHA256) ---
 :_file_verify
 if not exist "%file_path%" exit /b 1
 powershell -noprofile -c "Import-Module Microsoft.PowerShell.Utility; exit ((Get-FileHash -LiteralPath '%file_path%' -Algorithm SHA256).Hash.ToLower() -ne '%~1')"
@@ -517,7 +541,7 @@ echo   SID:  "%1" %cll_dbg%
 echo   path: "%~2" %cll_dbg%
 
 echo prepare main hive %cll_dbg%
-REM Žd—l: 06_edge-remover/README.md#‘O’ñðŒ‚Æ§–ñ (“Ç‚Ýž‚ñ‚¾ƒnƒCƒu‚Íˆ—Œã‚É‰ð•ú‚·‚é)
+REM ä»•æ§˜: 06_edge-remover/README.md#å‰ææ¡ä»¶ã¨åˆ¶ç´„ (èª­ã¿è¾¼ã‚“ã ãƒã‚¤ãƒ–ã¯å‡¦ç†å¾Œã«è§£æ”¾ã™ã‚‹)
 set "hive_loaded="
 reg query "HKU\%1" /ve
 if %errorlevel% neq 0 reg load "HKU\%1" "%~2\NTUSER.DAT" && set "hive_loaded=HKU\%1"
@@ -762,4 +786,112 @@ main;^
 
 :_appx_unlock_and_delete.end
 echo [appx_unlock_and_delete().end] %cll_dbg%
+exit /b 0
+
+:: --- ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸å¤‰æ•°ã®å†…å®¹ã‚’è¡¨ç¤ºã™ã‚‹ (å¼•æ•°: å¤‰æ•°å)ã€‚è¨˜å·ã‚’å®‰å…¨ã«è¡¨ç¤ºã™ã‚‹ãŸã‚ã€ã“ã“ã ã‘é…å»¶å±•é–‹ã‚’æœ‰åŠ¹ã«ã™ã‚‹ ---
+:say
+setlocal enabledelayedexpansion
+echo(!%~1!
+endlocal
+exit /b 0
+
+:: --- è¡¨ç¤ºè¨€èªžã®æ±ºå®šã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã®åˆ‡ã‚Šæ›¿ãˆ (å¼•æ•°: ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®å¼•æ•°) ---
+:: ä»•æ§˜: README.md#è¡¨ç¤ºè¨€èªžæ—¥æœ¬èªž--english / 06_edge-remover/README.md#å‰ææ¡ä»¶ã¨åˆ¶ç´„ (-debug)
+:init_lang
+set "ORIG_CP="
+for /f "tokens=2 delims=:." %%c in ('chcp') do set /a "ORIG_CP=%%c" >nul 2>&1
+chcp 65001 >nul
+set "UI_LANG="
+set "ARG_DEBUG="
+:init_lang.args
+if "%~1"=="" goto init_lang.detect
+if /i "%~1"=="-debug" set "ARG_DEBUG=1"
+if /i "%~1"=="-lang" (
+    if /i "%~2"=="ja" set "UI_LANG=ja"
+    if /i "%~2"=="en" set "UI_LANG=en"
+    shift
+)
+shift
+goto init_lang.args
+:init_lang.detect
+if not defined UI_LANG for /f %%l in ('powershell -noprofile -c "(Get-UICulture).TwoLetterISOLanguageName" 2^>nul') do set "UI_LANG=%%l"
+if /i not "%UI_LANG%"=="ja" set "UI_LANG=en"
+call :lang_%UI_LANG%
+exit /b 0
+
+:: ============================================================
+:: 7. ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ (æ—¥æœ¬èªž / English)ã€‚ä¸¡æ–¹ã«åŒã˜å¤‰æ•°ã‚’å®šç¾©ã™ã‚‹ã€‚! ^ " ã¯ä½¿ã‚ãªã„
+:: ============================================================
+:lang_ja
+set "M_ARCH_UNSUPPORTED=x64 / x86 ã®ã¿å¯¾å¿œã§ã™ã€‚ã“ã®ã‚¢ãƒ¼ã‚­ãƒ†ã‚¯ãƒãƒ£ã«ã¯å¯¾å¿œã—ã¦ã„ã¾ã›ã‚“:"
+set "M_NEED_ADMIN=å³ã‚¯ãƒªãƒƒã‚¯ã—ã¦ã€Œç®¡ç†è€…ã¨ã—ã¦å®Ÿè¡Œã€ã—ã¦ãã ã•ã„ã€‚"
+set "M_HEADER=   Microsoft Edge å‰Šé™¤ãƒ„ãƒ¼ãƒ«"
+set "M_MENU1=Edge ã‚’å‰Šé™¤ (AppX ç‰ˆã‚‚å«ã‚€ / WebView2 ã¯æ®‹ã™)"
+set "M_MENU1_NOTE=â†’ WebView2 ã«ä¾å­˜ã™ã‚‹ã‚¢ãƒ—ãƒªã¯ãã®ã¾ã¾å‹•ã"
+set "M_MENU2=Edge ã¨ WebView2 ã‚’å‰Šé™¤ (AppX ç‰ˆã‚‚å«ã‚€)"
+set "M_MENU2_NOTE=â†’ Xbox / ãƒ•ã‚©ãƒˆ / ãƒ¡ãƒ¼ãƒ«ç­‰ã® WebView2 ä¾å­˜ã‚¢ãƒ—ãƒªãŒå‹•ã‹ãªããªã‚‹"
+set "M_MENU3=AppX ç‰ˆ Edge ã®ã¿å‰Šé™¤ (Chromium ç‰ˆ Edge ã¨ WebView2 ã¯æ®‹ã™)"
+set "M_MENU3_NOTE=â†’ Chromium ç‰ˆ Edge ã‚’æ¶ˆã—ãŸå¾Œã«æ®‹ã£ãŸ AppX ã®æŽƒé™¤å‘ã‘"
+set "M_MENU4=çµ‚äº†"
+set "M_WARN_IRREVERSIBLE=â€» å‰Šé™¤ã¯å…ƒã«æˆ»ã›ã¾ã›ã‚“ã€‚å…ˆã« Windows Update ã‚’ã™ã¹ã¦é©ç”¨ã—ã¦ãã ã•ã„ã€‚"
+set "M_PROMPT=ç•ªå·ã‚’é¸æŠžã—ã¦ãã ã•ã„"
+set "M_INVALID=ç„¡åŠ¹ãªç•ªå·ã§ã™ã€‚æ¬¡ã®ç¯„å›²ã§å…¥åŠ›ã—ã¦ãã ã•ã„:"
+set "M_MODE_EDGE=Edge (WebView2 ã¯æ®‹ã™)"
+set "M_MODE_BOTH=Edge ã¨ WebView2"
+set "M_MODE_APPX=AppX ç‰ˆ Edge"
+set "M_CONFIRM_TARGET=å‰Šé™¤å¯¾è±¡:"
+set "M_CONFIRM=å‰Šé™¤ã¯å…ƒã«æˆ»ã›ã¾ã›ã‚“ã€‚å®Ÿè¡Œã—ã¾ã™ã‹ï¼Ÿ"
+set "M_DONE=å‰Šé™¤ãŒå®Œäº†ã—ã¾ã—ãŸ:"
+set "M_DONE_NOTE=ã‚¿ã‚¹ã‚¯ãƒãƒ¼ã®ãƒ”ãƒ³ç•™ã‚ã¯ã€ã‚¨ã‚¯ã‚¹ãƒ—ãƒ­ãƒ¼ãƒ©ãƒ¼ã®å†èµ·å‹•å¾Œã«æ¶ˆãˆã¾ã™ã€‚"
+set "M_ABORTED=å‰Šé™¤ã‚’ä¸­æ­¢ã—ã¾ã—ãŸã€‚ä½•ã‚‚å‰Šé™¤ã—ã¦ã„ã¾ã›ã‚“ã€‚"
+set "M_STEP_PREPARE=- å¿…è¦ãªãƒ•ã‚¡ã‚¤ãƒ«ã‚’æº–å‚™ä¸­..."
+set "M_PREPARE_FAIL=å¿…è¦ãªãƒ•ã‚¡ã‚¤ãƒ«ã‚’å–å¾—ã§ãã¾ã›ã‚“ã§ã—ãŸ:"
+set "M_ERR_NET=ãƒãƒƒãƒˆãƒ¯ãƒ¼ã‚¯æœªæŽ¥ç¶š"
+set "M_ERR_DOWNLOAD=ãƒ€ã‚¦ãƒ³ãƒ­ãƒ¼ãƒ‰å¤±æ•—"
+set "M_ERR_HASH=SHA256 ä¸ä¸€è‡´"
+set "M_STEP_UNINSTALL_EDGE=- Edge ã‚’ã‚¢ãƒ³ã‚¤ãƒ³ã‚¹ãƒˆãƒ¼ãƒ«ä¸­..."
+set "M_STEP_UNINSTALL_WV2=- WebView2 ã‚’ã‚¢ãƒ³ã‚¤ãƒ³ã‚¹ãƒˆãƒ¼ãƒ«ä¸­..."
+set "M_STEP_UNINSTALL_WV2_USER=- WebView2 (ãƒ¦ãƒ¼ã‚¶ãƒ¼å˜ä½) ã‚’ã‚¢ãƒ³ã‚¤ãƒ³ã‚¹ãƒˆãƒ¼ãƒ«ä¸­..."
+set "M_STEP_APPX=- AppX ç‰ˆ Edge ã‚’å‰Šé™¤ä¸­..."
+set "M_STEP_CLEAN_EDGE=- Edge ã®æ®‹å­˜ãƒ•ã‚¡ã‚¤ãƒ«ãƒ»ã‚¿ã‚¹ã‚¯ãƒ»ã‚µãƒ¼ãƒ“ã‚¹ãƒ»ã‚·ãƒ§ãƒ¼ãƒˆã‚«ãƒƒãƒˆã‚’å‰Šé™¤ä¸­..."
+set "M_STEP_CLEAN_WV2=- WebView2 ã®æ®‹å­˜ãƒ•ã‚©ãƒ«ãƒ€ã‚’å‰Šé™¤ä¸­..."
+set "M_STEP_CLEAN_APPX=- AppX ç‰ˆ Edge ã®æ®‹å­˜ãƒ•ã‚©ãƒ«ãƒ€ã‚’å‰Šé™¤ä¸­..."
+set "M_STEP_EXTRA=- Edge ã®è¿½åŠ ãƒ‡ãƒ¼ã‚¿ (ãƒ¬ã‚¸ã‚¹ãƒˆãƒª / System32) ã‚’å‰Šé™¤ä¸­..."
+exit /b 0
+
+:lang_en
+set "M_ARCH_UNSUPPORTED=Only x64 and x86 are supported. Unsupported architecture:"
+set "M_NEED_ADMIN=Right-click the file and choose Run as administrator."
+set "M_HEADER=   Microsoft Edge Remover"
+set "M_MENU1=Remove Edge (including the AppX package / keep WebView2)"
+set "M_MENU1_NOTE=-> Apps that depend on WebView2 keep working"
+set "M_MENU2=Remove Edge and WebView2 (including the AppX package)"
+set "M_MENU2_NOTE=-> Apps that depend on WebView2, such as Xbox, Photos and Mail, stop working"
+set "M_MENU3=Remove only the AppX package of Edge (keep Chromium Edge and WebView2)"
+set "M_MENU3_NOTE=-> For cleaning up the AppX package left after Chromium Edge was removed"
+set "M_MENU4=Exit"
+set "M_WARN_IRREVERSIBLE=* Removal cannot be undone. Install all Windows updates first."
+set "M_PROMPT=Select a number"
+set "M_INVALID=Invalid number. Enter a number in this range:"
+set "M_MODE_EDGE=Edge (keep WebView2)"
+set "M_MODE_BOTH=Edge and WebView2"
+set "M_MODE_APPX=AppX package of Edge"
+set "M_CONFIRM_TARGET=To be removed:"
+set "M_CONFIRM=Removal cannot be undone. Proceed?"
+set "M_DONE=Removal completed:"
+set "M_DONE_NOTE=Taskbar pins disappear after File Explorer restarts."
+set "M_ABORTED=Removal was aborted. Nothing was removed."
+set "M_STEP_PREPARE=- Preparing the required files..."
+set "M_PREPARE_FAIL=Could not obtain the required files:"
+set "M_ERR_NET=no network connection"
+set "M_ERR_DOWNLOAD=download failed"
+set "M_ERR_HASH=SHA256 mismatch"
+set "M_STEP_UNINSTALL_EDGE=- Uninstalling Edge..."
+set "M_STEP_UNINSTALL_WV2=- Uninstalling WebView2..."
+set "M_STEP_UNINSTALL_WV2_USER=- Uninstalling WebView2 (per-user)..."
+set "M_STEP_APPX=- Removing the AppX package of Edge..."
+set "M_STEP_CLEAN_EDGE=- Removing leftover Edge files, tasks, services and shortcuts..."
+set "M_STEP_CLEAN_WV2=- Removing leftover WebView2 folders..."
+set "M_STEP_CLEAN_APPX=- Removing leftover AppX folders of Edge..."
+set "M_STEP_EXTRA=- Removing extra Edge data (registry / System32)..."
 exit /b 0

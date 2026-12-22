@@ -2,63 +2,69 @@
 setlocal enabledelayedexpansion
 title iTunes Backup Setting
 
-:: Žd—l: 05_itunes-backup-setting/README.md
+:: ä»•æ§˜: 05_itunes-backup-setting/README.md
+:: è¡¨ç¤ºè¨€èªž: README.md#è¡¨ç¤ºè¨€èªžæ—¥æœ¬èªž--english (ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã¯æœ«å°¾ã® :lang_ja / :lang_en)
 
 :: ============================================================
-:: 1. ŠÂ‹«Ý’è
+:: 0. è¡¨ç¤ºè¨€èªžã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸
 :: ============================================================
-:: iTunes.exe ‚ÌƒCƒ“ƒXƒg[ƒ‹Œó•âƒpƒX‚ð’è‹`
+call :init_lang %*
+
+:: ============================================================
+:: 1. ç’°å¢ƒè¨­å®š
+:: ============================================================
+:: iTunes.exe ã®ã‚¤ãƒ³ã‚¹ãƒˆãƒ¼ãƒ«å€™è£œãƒ‘ã‚¹ã‚’å®šç¾©
 set "CHECK_PATHS="iTunes.exe" "%ProgramFiles%\iTunes\iTunes.exe" "%ProgramFiles(x86)%\iTunes\iTunes.exe""
 
 :: ============================================================
-:: 2. iTunes ‹N“®’†ƒ`ƒFƒbƒN
+:: 2. iTunes èµ·å‹•ä¸­ãƒã‚§ãƒƒã‚¯
 :: ============================================================
 tasklist | find /i "iTunes.exe" >nul
 if %errorlevel% equ 0 (
     echo.
-    echo [WARNING] iTunes ‚ª‹N“®’†‚Å‚·B
-    echo Ý’è‚ð•ÏX‚·‚é‘O‚É iTunes ‚ðI—¹‚µ‚Ä‚­‚¾‚³‚¢B
+    echo [WARNING] !M_RUNNING!
+    echo !M_RUNNING_NOTE!
     echo.
     pause
-    exit /b
+    goto quit
 )
 
 :: ============================================================
-:: 3. ƒƒCƒ“ƒƒjƒ…[
+:: 3. ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼
 :: ============================================================
 :menu
 cls
 echo ==========================================
-echo    iTunes Ž©“®ƒoƒbƒNƒAƒbƒvÝ’è
+echo    !M_HEADER!
 echo ==========================================
 echo.
-echo  [0] Ž©“®ƒoƒbƒNƒAƒbƒv‚ðy—LŒø‰»z
-echo      ¨ iPhone“¯ŠúŽž‚ÉŽ©“®ƒoƒbƒNƒAƒbƒv‚ªŽÀs‚³‚ê‚Ü‚·
+echo  [0] !M_MENU0!
+echo      !M_MENU0_NOTE!
 echo.
-echo  [1] Ž©“®ƒoƒbƒNƒAƒbƒv‚ðy–³Œø‰»z
-echo      ¨ iPhone“¯ŠúŽž‚ÉƒoƒbƒNƒAƒbƒv‚ðƒXƒLƒbƒv‚µ‚Ü‚·
+echo  [1] !M_MENU1!
+echo      !M_MENU1_NOTE!
 echo.
-echo  [q] I—¹
+echo  [q] !M_MENUQ!
 echo.
 
 set "VALUE="
-set /p VALUE="Ý’è‚ð‘I‘ð‚µ‚Ä‚­‚¾‚³‚¢ (0, 1, q): "
+set /p VALUE="!M_PROMPT! (0, 1, q): "
 
-if /i "%VALUE%"=="q" goto end
-if "%VALUE%"=="0" (set "DESC=—LŒø‰»") else if "%VALUE%"=="1" (set "DESC=–³Œø‰»") else (
-    echo [ERROR] –³Œø‚È“ü—Í‚Å‚·B0, 1, q ‚Ì‚¢‚¸‚ê‚©‚ð“ü—Í‚µ‚Ä‚­‚¾‚³‚¢B
+if /i "%VALUE%"=="q" goto quit
+if "%VALUE%"=="0" (set "DESC=!M_DESC0!") else if "%VALUE%"=="1" (set "DESC=!M_DESC1!") else (
+    echo [ERROR] !M_INVALID!
     timeout /t 2 >nul
     goto menu
 )
 
 :: ============================================================
-:: 4. Ý’è“K—pˆ—
+:: 4. è¨­å®šé©ç”¨å‡¦ç†
 :: ============================================================
 echo.
-echo Ž©“®ƒoƒbƒNƒAƒbƒv‚ð %DESC% ‚µ‚Ü‚·...
+echo !M_APPLYING! !DESC!
 
-:: Microsoft Store”Å(where‚Å‰ðŒˆ)‚©A’ÊíƒpƒX‚Éƒtƒ@ƒCƒ‹‚ª‚ ‚é‚©BÅ‰‚ÉŒ©‚Â‚©‚Á‚½1‚Â‚¾‚¯“K—p‚·‚é
-:: (Š‡ŒÊƒuƒƒbƒN“à‚Ì :: ƒRƒƒ“ƒg‚Í\•¶‰ðÍ‚ð‰ó‚·‚½‚ßAƒuƒƒbƒN‚ÌŠO‚É’u‚­)
+:: Microsoft Storeç‰ˆ(whereã§è§£æ±º)ã‹ã€é€šå¸¸ãƒ‘ã‚¹ã«ãƒ•ã‚¡ã‚¤ãƒ«ãŒã‚ã‚‹ã‹ã€‚æœ€åˆã«è¦‹ã¤ã‹ã£ãŸ1ã¤ã ã‘é©ç”¨ã™ã‚‹
+:: (æ‹¬å¼§ãƒ–ãƒ­ãƒƒã‚¯å†…ã® :: ã‚³ãƒ¡ãƒ³ãƒˆã¯æ§‹æ–‡è§£æžã‚’å£Šã™ãŸã‚ã€ãƒ–ãƒ­ãƒƒã‚¯ã®å¤–ã«ç½®ã)
 set "FOUND="
 set "APPLY_FAILED="
 for %%p in (%CHECK_PATHS%) do (
@@ -75,36 +81,107 @@ for %%p in (%CHECK_PATHS%) do (
     )
 )
 
-:: Žd—l: 05_itunes-backup-setting/README.md#Žó“üŠî€ (6: “K—p‚ÉŽ¸”s‚µ‚½‚ç SUCCESS ‚ðo‚³‚È‚¢)
+:: ä»•æ§˜: 05_itunes-backup-setting/README.md#å—å…¥åŸºæº– (6: é©ç”¨ã«å¤±æ•—ã—ãŸã‚‰ SUCCESS ã‚’å‡ºã•ãªã„)
 if not defined FOUND (
-    echo [ERROR] iTunes.exe ‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ‚Å‚µ‚½B
+    echo [ERROR] !M_NOT_FOUND!
 ) else if defined APPLY_FAILED (
     echo.
-    echo [ERROR] Ý’è‚ð“K—p‚Å‚«‚Ü‚¹‚ñ‚Å‚µ‚½BiTunes ‚ª³‚µ‚­ƒCƒ“ƒXƒg[ƒ‹‚³‚ê‚Ä‚¢‚é‚©Šm”F‚µ‚Ä‚­‚¾‚³‚¢B
+    echo [ERROR] !M_APPLY_FAILED!
 ) else (
     echo.
-    echo [SUCCESS] Ý’è‚ªŠ®—¹‚µ‚Ü‚µ‚½B
+    echo [SUCCESS] !M_DONE!
 )
 
 pause
 goto menu
 
-:end
+:: --- çµ‚äº† (ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã‚’å®Ÿè¡Œå‰ã«æˆ»ã™) ---
+:quit
+if defined ORIG_CP chcp %ORIG_CP% >nul
 exit /b
 
 :: ============================================================
-:: 5. ƒTƒuƒ‹[ƒ`ƒ“
+:: 5. ã‚µãƒ–ãƒ«ãƒ¼ãƒãƒ³
 :: ============================================================
 :apply_setting
 set "EXE_PATH=%~1"
 set "VAL=%~2"
 
-echo  [^>] Ý’è“K—p’†: %EXE_PATH%
-:: ŽÀsƒtƒ@ƒCƒ‹‚Éˆø”‚ð“n‚µ‚ÄÝ’è•ÏX
+echo  [^>] !M_TARGET! %EXE_PATH%
+:: å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã«å¼•æ•°ã‚’æ¸¡ã—ã¦è¨­å®šå¤‰æ›´
 "%EXE_PATH%" /setPrefInt DeviceBackupsDisabled %VAL% >nul 2>&1
 if %errorlevel% equ 0 (
-    echo  [OK] Ý’è‚ª“K—p‚³‚ê‚Ü‚µ‚½B
+    echo  [OK] !M_APPLIED!
     exit /b 0
 )
-echo  [x] Ý’è‚Ì“K—p‚ÉŽ¸”s‚µ‚Ü‚µ‚½B
+echo  [x] !M_APPLY_ONE_FAILED!
 exit /b 1
+
+:: --- è¡¨ç¤ºè¨€èªžã®æ±ºå®šã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã®åˆ‡ã‚Šæ›¿ãˆ (å¼•æ•°: ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®å¼•æ•°) ---
+:: ä»•æ§˜: README.md#è¡¨ç¤ºè¨€èªžæ—¥æœ¬èªž--english
+:init_lang
+set "ORIG_CP="
+for /f "tokens=2 delims=:." %%c in ('chcp') do set /a "ORIG_CP=%%c" >nul 2>&1
+chcp 65001 >nul
+set "UI_LANG="
+:init_lang.args
+if "%~1"=="" goto init_lang.detect
+if /i "%~1"=="-lang" (
+    if /i "%~2"=="ja" set "UI_LANG=ja"
+    if /i "%~2"=="en" set "UI_LANG=en"
+    shift
+)
+shift
+goto init_lang.args
+:init_lang.detect
+if not defined UI_LANG for /f %%l in ('powershell -noprofile -c "(Get-UICulture).TwoLetterISOLanguageName" 2^>nul') do set "UI_LANG=%%l"
+if /i not "%UI_LANG%"=="ja" set "UI_LANG=en"
+call :lang_%UI_LANG%
+exit /b 0
+
+:: ============================================================
+:: 6. ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ (æ—¥æœ¬èªž / English)ã€‚ä¸¡æ–¹ã«åŒã˜å¤‰æ•°ã‚’å®šç¾©ã™ã‚‹ã€‚! ^ " ã¯ä½¿ã‚ãªã„
+:: ============================================================
+:lang_ja
+set "M_RUNNING=iTunes ãŒèµ·å‹•ä¸­ã§ã™ã€‚"
+set "M_RUNNING_NOTE=è¨­å®šã‚’å¤‰æ›´ã™ã‚‹å‰ã« iTunes ã‚’çµ‚äº†ã—ã¦ãã ã•ã„ã€‚"
+set "M_HEADER=iTunes è‡ªå‹•ãƒãƒƒã‚¯ã‚¢ãƒƒãƒ—è¨­å®š"
+set "M_MENU0=è‡ªå‹•ãƒãƒƒã‚¯ã‚¢ãƒƒãƒ—ã‚’ã€æœ‰åŠ¹åŒ–ã€‘"
+set "M_MENU0_NOTE=â†’ iPhoneåŒæœŸæ™‚ã«è‡ªå‹•ãƒãƒƒã‚¯ã‚¢ãƒƒãƒ—ãŒå®Ÿè¡Œã•ã‚Œã¾ã™"
+set "M_MENU1=è‡ªå‹•ãƒãƒƒã‚¯ã‚¢ãƒƒãƒ—ã‚’ã€ç„¡åŠ¹åŒ–ã€‘"
+set "M_MENU1_NOTE=â†’ iPhoneåŒæœŸæ™‚ã«ãƒãƒƒã‚¯ã‚¢ãƒƒãƒ—ã‚’ã‚¹ã‚­ãƒƒãƒ—ã—ã¾ã™"
+set "M_MENUQ=çµ‚äº†"
+set "M_PROMPT=è¨­å®šã‚’é¸æŠžã—ã¦ãã ã•ã„"
+set "M_DESC0=æœ‰åŠ¹åŒ–"
+set "M_DESC1=ç„¡åŠ¹åŒ–"
+set "M_INVALID=ç„¡åŠ¹ãªå…¥åŠ›ã§ã™ã€‚0, 1, q ã®ã„ãšã‚Œã‹ã‚’å…¥åŠ›ã—ã¦ãã ã•ã„ã€‚"
+set "M_APPLYING=è‡ªå‹•ãƒãƒƒã‚¯ã‚¢ãƒƒãƒ—ã®è¨­å®šã‚’å¤‰æ›´ã—ã¾ã™:"
+set "M_NOT_FOUND=iTunes.exe ãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“ã§ã—ãŸã€‚"
+set "M_APPLY_FAILED=è¨­å®šã‚’é©ç”¨ã§ãã¾ã›ã‚“ã§ã—ãŸã€‚iTunes ãŒæ­£ã—ãã‚¤ãƒ³ã‚¹ãƒˆãƒ¼ãƒ«ã•ã‚Œã¦ã„ã‚‹ã‹ç¢ºèªã—ã¦ãã ã•ã„ã€‚"
+set "M_DONE=è¨­å®šãŒå®Œäº†ã—ã¾ã—ãŸã€‚"
+set "M_TARGET=è¨­å®šé©ç”¨ä¸­:"
+set "M_APPLIED=è¨­å®šãŒé©ç”¨ã•ã‚Œã¾ã—ãŸã€‚"
+set "M_APPLY_ONE_FAILED=è¨­å®šã®é©ç”¨ã«å¤±æ•—ã—ã¾ã—ãŸã€‚"
+exit /b 0
+
+:lang_en
+set "M_RUNNING=iTunes is running."
+set "M_RUNNING_NOTE=Quit iTunes before changing the setting."
+set "M_HEADER=iTunes Automatic Backup Setting"
+set "M_MENU0=ENABLE automatic backup"
+set "M_MENU0_NOTE=-> A backup runs every time you sync an iPhone"
+set "M_MENU1=DISABLE automatic backup"
+set "M_MENU1_NOTE=-> The backup is skipped when you sync an iPhone"
+set "M_MENUQ=Exit"
+set "M_PROMPT=Select an option"
+set "M_DESC0=Enable"
+set "M_DESC1=Disable"
+set "M_INVALID=Invalid input. Enter 0, 1 or q."
+set "M_APPLYING=Changing the automatic backup setting:"
+set "M_NOT_FOUND=iTunes.exe was not found."
+set "M_APPLY_FAILED=The setting could not be applied. Check that iTunes is installed correctly."
+set "M_DONE=The setting was applied."
+set "M_TARGET=Applying to:"
+set "M_APPLIED=The setting was applied."
+set "M_APPLY_ONE_FAILED=Failed to apply the setting."
+exit /b 0

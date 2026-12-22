@@ -2,94 +2,172 @@
 setlocal enabledelayedexpansion
 title Internal Drive Converter Tools (Multi-Selection Fix)
 
-:: d—l: 04_internal-drive-converter/README.md
+:: ä»•æ§˜: 04_internal-drive-converter/README.md
+:: è¡¨ç¤ºè¨€èª: README.md#è¡¨ç¤ºè¨€èªæ—¥æœ¬èª--english (ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã¯æœ«å°¾ã® :lang_ja / :lang_en)
 
 :: ============================================================
-:: 1. ŠÂ‹«İ’è
+:: 0. è¡¨ç¤ºè¨€èªã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸
+:: ============================================================
+call :init_lang %*
+
+:: ============================================================
+:: 1. ç’°å¢ƒè¨­å®š
 :: ============================================================
 set "REG_KEY=HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\storahci\Parameters\Device"
 
 :: ============================================================
-:: 2. ŠÇ—ÒŒ ŒÀƒ`ƒFƒbƒN
+:: 2. ç®¡ç†è€…æ¨©é™ãƒã‚§ãƒƒã‚¯
 :: ============================================================
 openfiles >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [ERROR] ‰EƒNƒŠƒbƒN‚µ‚ÄuŠÇ—Ò‚Æ‚µ‚ÄÀsv‚µ‚Ä‚­‚¾‚³‚¢B
+    echo [ERROR] !M_NEED_ADMIN!
     pause
-    exit /b
+    goto quit
 )
 
 :: ============================================================
-:: 3. ƒƒCƒ“ƒƒjƒ…[
+:: 3. ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼
 :: ============================================================
 :MENU
 cls
 echo ============================================
-echo    “à‘ ƒhƒ‰ƒCƒu”ñ•\¦İ’è (storahciê—p)
+echo    !M_HEADER!
 echo ============================================
 echo.
-echo 1. ”ñ•\¦‚É‚µ‚½‚¢Bus Number‚ğ“ü—Í‚µ‚Ä‚­‚¾‚³‚¢B
-echo    •¡”‚ ‚éê‡‚ÍƒXƒy[ƒXAƒJƒ“ƒ}‚Å‹æØ‚Á‚Ä‚­‚¾‚³‚¢B
-echo    (—á: "0 5" / "0,5")
+echo 1. !M_GUIDE1!
+echo    !M_GUIDE1_SEP!
+echo    !M_GUIDE1_EX!
 echo.
-echo 2. ‘S‚ÄÄ•\¦‚³‚¹‚½‚¢ê‡‚ÍuRv‚ğ“ü—Í‚µ‚Ä‚­‚¾‚³‚¢B
+echo 2. !M_GUIDE2!
 echo.
-echo 3. I—¹‚·‚éê‡‚ÍuEv‚ğ“ü—Í‚µ‚Ä‚­‚¾‚³‚¢B
+echo 3. !M_GUIDE3!
 echo.
 set "USER_INPUT="
-set /p USER_INPUT="“ü—Í‚µ‚Ä‚­‚¾‚³‚¢: "
+set /p USER_INPUT="!M_PROMPT!: "
 
-if "%USER_INPUT%"=="" exit /b
-if /i "%USER_INPUT%"=="E" exit /b
+if "%USER_INPUT%"=="" goto quit
+if /i "%USER_INPUT%"=="E" goto quit
 if /i "%USER_INPUT%"=="R" goto RESET
 
-:: “ü—Í’l‚ÌŒŸØi”šAƒXƒy[ƒXAƒJƒ“ƒ}ˆÈŠO‚Ì•¶š‚ªc‚ç‚È‚¢‚±‚Æj
+:: å…¥åŠ›å€¤ã®æ¤œè¨¼ï¼ˆæ•°å­—ã€ã‚¹ãƒšãƒ¼ã‚¹ã€ã‚«ãƒ³ãƒä»¥å¤–ã®æ–‡å­—ãŒæ®‹ã‚‰ãªã„ã“ã¨ï¼‰
 set "REST=!USER_INPUT!"
 for %%d in (0 1 2 3 4 5 6 7 8 9) do set "REST=!REST:%%d=!"
 set "REST=!REST:,=!"
 set "REST=!REST: =!"
 if defined REST goto INVALID_INPUT
 
-:: “ü—Í‚Ì®Œ`iƒJƒ“ƒ}‚ğƒXƒy[ƒX‚É“ˆê‚µAŠe’l‚ÌŒã‚ë‚É \0 ‚ğ•t‚¯‚éj
-:: šd—vF––”ö‚É‚à \0 ‚ğ•t‚¯‚ÄI’[ˆ—‚ğs‚¤i5‚ªÁ‚¦‚éŒ»Û‚ğ‰ñ”ğj
+:: å…¥åŠ›ã®æ•´å½¢ï¼ˆã‚«ãƒ³ãƒã‚’ã‚¹ãƒšãƒ¼ã‚¹ã«çµ±ä¸€ã—ã€å„å€¤ã®å¾Œã‚ã« \0 ã‚’ä»˜ã‘ã‚‹ï¼‰
+:: â˜…é‡è¦ï¼šæœ«å°¾ã«ã‚‚ \0 ã‚’ä»˜ã‘ã¦çµ‚ç«¯å‡¦ç†ã‚’è¡Œã†ï¼ˆ5ãŒæ¶ˆãˆã‚‹ç¾è±¡ã‚’å›é¿ï¼‰
 set "FINAL_VAL="
 set "NORMALIZED=!USER_INPUT:,= !"
 for %%n in (!NORMALIZED!) do set "FINAL_VAL=!FINAL_VAL!%%n\0"
 if not defined FINAL_VAL goto INVALID_INPUT
 
 echo.
-echo İ’è‚ğ“K—p’† (Port: %USER_INPUT%)...
+echo !M_APPLYING! %USER_INPUT%
 
 :: ============================================================
-:: 4. ƒŒƒWƒXƒgƒŠ‘‚«‚İ
+:: 4. ãƒ¬ã‚¸ã‚¹ãƒˆãƒªæ›¸ãè¾¼ã¿
 :: ============================================================
 reg add "%REG_KEY%" /v TreatAsInternalPort /t REG_MULTI_SZ /d "%FINAL_VAL%" /f >nul 2>&1
 
 if %errorlevel% equ 0 (
-    echo [SUCCESS] İ’è‚ªŠ®—¹‚µ‚Ü‚µ‚½B
-    echo Ä‹N“®Œã‚É”½‰f‚³‚ê‚Ü‚·B
+    echo [SUCCESS] !M_SET_DONE!
+    echo !M_REBOOT!
 ) else (
-    echo [ERROR] ‘‚«‚İ‚É¸”s‚µ‚Ü‚µ‚½B
+    echo [ERROR] !M_WRITE_FAILED!
 )
 pause
 goto MENU
 
 :: ============================================================
-:: 5. ƒŠƒZƒbƒgiİ’è’l‚Ìíœj
+:: 5. ãƒªã‚»ãƒƒãƒˆï¼ˆè¨­å®šå€¤ã®å‰Šé™¤ï¼‰
 :: ============================================================
 :RESET
 echo.
-echo İ’è‚ğíœ‚µ‚Ä‚¢‚Ü‚·...
+echo !M_RESETTING!
 reg delete "%REG_KEY%" /v TreatAsInternalPort /f >nul 2>&1
 if %errorlevel% equ 0 (
-    echo [SUCCESS] ƒŠƒZƒbƒgŠ®—¹BÄ‹N“®Œã‚É”½‰f‚³‚ê‚Ü‚·B
+    echo [SUCCESS] !M_RESET_DONE!
 ) else (
-    echo [INFO] ƒŠƒZƒbƒgˆ—‚ªŠ®—¹‚µ‚Ü‚µ‚½BÄ‹N“®Œã‚É”½‰f‚³‚ê‚Ü‚·B
+    echo [INFO] !M_RESET_NOTHING!
 )
 pause
 goto MENU
 
 :INVALID_INPUT
-echo [ERROR] –³Œø‚È•¶š‚ªŠÜ‚Ü‚ê‚Ä‚¢‚Ü‚·B”šAƒXƒy[ƒXAƒJƒ“ƒ}‚Ì‚İg—p‰Â”\‚Å‚·B
+echo [ERROR] !M_INVALID!
 pause
 goto MENU
+
+:: --- çµ‚äº† (ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã‚’å®Ÿè¡Œå‰ã«æˆ»ã™) ---
+:quit
+if defined ORIG_CP chcp %ORIG_CP% >nul
+exit /b
+
+:: ============================================================
+:: 6. ã‚µãƒ–ãƒ«ãƒ¼ãƒãƒ³
+:: ============================================================
+
+:: --- è¡¨ç¤ºè¨€èªã®æ±ºå®šã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã®åˆ‡ã‚Šæ›¿ãˆ (å¼•æ•°: ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®å¼•æ•°) ---
+:: ä»•æ§˜: README.md#è¡¨ç¤ºè¨€èªæ—¥æœ¬èª--english
+:init_lang
+set "ORIG_CP="
+for /f "tokens=2 delims=:." %%c in ('chcp') do set /a "ORIG_CP=%%c" >nul 2>&1
+chcp 65001 >nul
+set "UI_LANG="
+:init_lang.args
+if "%~1"=="" goto init_lang.detect
+if /i "%~1"=="-lang" (
+    if /i "%~2"=="ja" set "UI_LANG=ja"
+    if /i "%~2"=="en" set "UI_LANG=en"
+    shift
+)
+shift
+goto init_lang.args
+:init_lang.detect
+if not defined UI_LANG for /f %%l in ('powershell -noprofile -c "(Get-UICulture).TwoLetterISOLanguageName" 2^>nul') do set "UI_LANG=%%l"
+if /i not "%UI_LANG%"=="ja" set "UI_LANG=en"
+call :lang_%UI_LANG%
+exit /b 0
+
+:: ============================================================
+:: 7. ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ (æ—¥æœ¬èª / English)ã€‚ä¸¡æ–¹ã«åŒã˜å¤‰æ•°ã‚’å®šç¾©ã™ã‚‹ã€‚! ^ " ã¯ä½¿ã‚ãªã„
+:: ============================================================
+:lang_ja
+set "M_NEED_ADMIN=å³ã‚¯ãƒªãƒƒã‚¯ã—ã¦ã€Œç®¡ç†è€…ã¨ã—ã¦å®Ÿè¡Œã€ã—ã¦ãã ã•ã„ã€‚"
+set "M_HEADER=å†…è”µãƒ‰ãƒ©ã‚¤ãƒ–éè¡¨ç¤ºè¨­å®š (storahciå°‚ç”¨)"
+set "M_GUIDE1=éè¡¨ç¤ºã«ã—ãŸã„Bus Numberã‚’å…¥åŠ›ã—ã¦ãã ã•ã„ã€‚"
+set "M_GUIDE1_SEP=è¤‡æ•°ã‚ã‚‹å ´åˆã¯ã‚¹ãƒšãƒ¼ã‚¹ã€ã‚«ãƒ³ãƒã§åŒºåˆ‡ã£ã¦ãã ã•ã„ã€‚"
+set "M_GUIDE1_EX=(ä¾‹: 0 5 / 0,5)"
+set "M_GUIDE2=å…¨ã¦å†è¡¨ç¤ºã•ã›ãŸã„å ´åˆã¯ã€ŒRã€ã‚’å…¥åŠ›ã—ã¦ãã ã•ã„ã€‚"
+set "M_GUIDE3=çµ‚äº†ã™ã‚‹å ´åˆã¯ã€ŒEã€ã‚’å…¥åŠ›ã—ã¦ãã ã•ã„ã€‚"
+set "M_PROMPT=å…¥åŠ›ã—ã¦ãã ã•ã„"
+set "M_APPLYING=è¨­å®šã‚’é©ç”¨ä¸­... Port:"
+set "M_SET_DONE=è¨­å®šãŒå®Œäº†ã—ã¾ã—ãŸã€‚"
+set "M_REBOOT=å†èµ·å‹•å¾Œã«åæ˜ ã•ã‚Œã¾ã™ã€‚"
+set "M_WRITE_FAILED=æ›¸ãè¾¼ã¿ã«å¤±æ•—ã—ã¾ã—ãŸã€‚"
+set "M_RESETTING=è¨­å®šã‚’å‰Šé™¤ã—ã¦ã„ã¾ã™..."
+set "M_RESET_DONE=ãƒªã‚»ãƒƒãƒˆå®Œäº†ã€‚å†èµ·å‹•å¾Œã«åæ˜ ã•ã‚Œã¾ã™ã€‚"
+set "M_RESET_NOTHING=ãƒªã‚»ãƒƒãƒˆå‡¦ç†ãŒå®Œäº†ã—ã¾ã—ãŸã€‚å†èµ·å‹•å¾Œã«åæ˜ ã•ã‚Œã¾ã™ã€‚"
+set "M_INVALID=ç„¡åŠ¹ãªæ–‡å­—ãŒå«ã¾ã‚Œã¦ã„ã¾ã™ã€‚æ•°å­—ã€ã‚¹ãƒšãƒ¼ã‚¹ã€ã‚«ãƒ³ãƒã®ã¿ä½¿ç”¨å¯èƒ½ã§ã™ã€‚"
+exit /b 0
+
+:lang_en
+set "M_NEED_ADMIN=Right-click the file and choose Run as administrator."
+set "M_HEADER=Internal Drive Converter (storahci only)"
+set "M_GUIDE1=Enter the Bus Number(s) to treat as internal."
+set "M_GUIDE1_SEP=Separate multiple numbers with spaces or commas."
+set "M_GUIDE1_EX=(e.g. 0 5 / 0,5)"
+set "M_GUIDE2=Enter R to show all drives again."
+set "M_GUIDE3=Enter E to exit."
+set "M_PROMPT=Input"
+set "M_APPLYING=Applying the setting... Port:"
+set "M_SET_DONE=The setting was applied."
+set "M_REBOOT=Restart to apply."
+set "M_WRITE_FAILED=Failed to write the setting."
+set "M_RESETTING=Removing the setting..."
+set "M_RESET_DONE=Reset complete. Restart to apply."
+set "M_RESET_NOTHING=Reset finished. Restart to apply."
+set "M_INVALID=Invalid characters. Use only digits, spaces and commas."
+exit /b 0

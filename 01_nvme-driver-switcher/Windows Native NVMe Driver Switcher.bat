@@ -1,87 +1,95 @@
 @echo off
 setlocal enabledelayedexpansion
-title Windows Native NVMe Driver Switcher (ó‘ÔŠm”FEƒtƒ‰ƒO‰ðœê—p)
+title Windows Native NVMe Driver Switcher
 
-:: Žd—l: 01_nvme-driver-switcher/README.md
+:: ä»•æ§˜: 01_nvme-driver-switcher/README.md
+:: è¡¨ç¤ºè¨€èªž: README.md#è¡¨ç¤ºè¨€èªžæ—¥æœ¬èªž--english (ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã¯æœ«å°¾ã® :lang_ja / :lang_en)
 
 :: ============================================================
-:: 1. ŠÂ‹«Ý’è
+:: 0. è¡¨ç¤ºè¨€èªžã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸
+:: ============================================================
+call :init_lang %*
+
+:: ============================================================
+:: 1. ç’°å¢ƒè¨­å®š
 :: ============================================================
 set "KEY=HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Policies\Microsoft\FeatureManagement\Overrides"
-:: ˆÈ‘O‚Ìƒo[ƒWƒ‡ƒ“‚ª‘‚«ž‚ñ‚Å‚¢‚½”ñŒöŽ®ƒtƒ‰ƒO (Žd—l: 01_nvme-driver-switcher/README.md#íœ‘ÎÛ‚Ìƒtƒ‰ƒO)
+:: ä»¥å‰ã®ãƒãƒ¼ã‚¸ãƒ§ãƒ³ãŒæ›¸ãè¾¼ã‚“ã§ã„ãŸéžå…¬å¼ãƒ•ãƒ©ã‚° (ä»•æ§˜: 01_nvme-driver-switcher/README.md#å‰Šé™¤å¯¾è±¡ã®ãƒ•ãƒ©ã‚°)
 set "FLAGS=735209102 1853569164 156965516"
 
 :: ============================================================
-:: 2. ŠÇ—ŽÒŒ ŒÀƒ`ƒFƒbƒN
+:: 2. ç®¡ç†è€…æ¨©é™ãƒã‚§ãƒƒã‚¯
 :: ============================================================
 openfiles >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [ERROR] ‰EƒNƒŠƒbƒN‚µ‚ÄuŠÇ—ŽÒ‚Æ‚µ‚ÄŽÀsv‚µ‚Ä‚­‚¾‚³‚¢B
+    echo [ERROR] !M_NEED_ADMIN!
     pause
-    exit /b
+    goto quit
 )
 
 :: ============================================================
-:: 3. Žg—p’†ƒhƒ‰ƒCƒo‚Ì”»’è (Ä‹N“®‚Ü‚Å•Ï‚í‚ç‚È‚¢‚½‚ß‹N“®Žž‚É1‰ñ‚¾‚¯)
+:: 3. ä½¿ç”¨ä¸­ãƒ‰ãƒ©ã‚¤ãƒã®åˆ¤å®š (å†èµ·å‹•ã¾ã§å¤‰ã‚ã‚‰ãªã„ãŸã‚èµ·å‹•æ™‚ã«1å›žã ã‘)
 :: ============================================================
-:: Žd—l: 01_nvme-driver-switcher/README.md#Žg—p’†ƒhƒ‰ƒCƒo‚Ì”»’è
-echo Žg—p’†‚Ìƒhƒ‰ƒCƒo‚ðŠm”F‚µ‚Ä‚¢‚Ü‚·...
+:: ä»•æ§˜: 01_nvme-driver-switcher/README.md#ä½¿ç”¨ä¸­ãƒ‰ãƒ©ã‚¤ãƒã®åˆ¤å®š
+echo !M_CHECKING!
 call :detect_driver
 
 :: ============================================================
-:: 4. ƒƒCƒ“ƒƒjƒ…[
+:: 4. ãƒ¡ã‚¤ãƒ³ãƒ¡ãƒ‹ãƒ¥ãƒ¼
 :: ============================================================
 :menu
 cls
 echo ===========================================
-echo    Native NVMe Driver ó‘ÔŠm”FEƒtƒ‰ƒO‰ðœ
+echo    !M_HEADER!
 echo ===========================================
 call :show_status
 echo -------------------------------------------
-echo  [1] ƒtƒ‰ƒO‚ðíœ (]—ˆƒhƒ‰ƒCƒo‚É–ß‚·)
-echo      ¨ Ä‹N“®Œã‚É stornvme.sys ‚Å“®ì‚·‚é
+echo  [1] !M_MENU1!
+echo      !M_MENU1_NOTE!
 echo.
-echo  [2] I—¹
+echo  [2] !M_MENU2!
 echo -------------------------------------------
-echo  ¦ 2026”N3ŒŽ ˆÈ~‚Ì Windows 11 ‚Å‚Íƒtƒ‰ƒO‚É‚æ‚é—LŒø‰»‚ª
-echo    Œø‚©‚È‚­‚È‚Á‚½‚½‚ßA—LŒø‰»ƒƒjƒ…[‚Í”pŽ~‚µ‚Ü‚µ‚½B
+echo  !M_NOTICE1!
+echo  !M_NOTICE2!
 echo -------------------------------------------
 set "choice="
-set /p choice="”Ô†‚ð‘I‘ð‚µ‚Ä‚­‚¾‚³‚¢ (1-2): "
+set /p choice="!M_PROMPT! (1-2): "
 
 if "%choice%"=="1" goto op_remove
-if "%choice%"=="2" goto end
+if "%choice%"=="2" goto quit
 
-echo [ERROR] –³Œø‚È”Ô†‚Å‚·B1-2‚Ì‚¢‚¸‚ê‚©‚ð“ü—Í‚µ‚Ä‚­‚¾‚³‚¢B
+echo [ERROR] !M_INVALID! 1-2
 timeout /t 2 >nul
 goto menu
 
 :: ============================================================
-:: 5. ƒIƒyƒŒ[ƒVƒ‡ƒ“Eƒnƒ“ƒhƒ‰
+:: 5. ã‚ªãƒšãƒ¬ãƒ¼ã‚·ãƒ§ãƒ³ãƒ»ãƒãƒ³ãƒ‰ãƒ©
 :: ============================================================
 :op_remove
 echo.
-echo ƒtƒ‰ƒO‚ðíœ’†...
+echo !M_REMOVING!
 call :remove_flags
 echo -------------------------------------------
 if %found_count% equ 0 (
-    echo [INFO] íœ‚·‚éƒtƒ‰ƒO‚Í‚ ‚è‚Ü‚¹‚ñ‚Å‚µ‚½B
+    echo [INFO] !M_NO_FLAGS!
 ) else if %removed_count% equ %found_count% (
-    echo [SUCCESS] Žc‚Á‚Ä‚¢‚½ƒtƒ‰ƒO‚ð‚·‚×‚Äíœ‚µ‚Ü‚µ‚½BÄ‹N“®Œã‚É”½‰f‚³‚ê‚Ü‚·B
+    echo [SUCCESS] !M_REMOVED_ALL!
 ) else (
-    echo [WARNING] %removed_count%/%found_count% ‚Ìƒtƒ‰ƒO‚Ì‚Ýíœ‚µ‚Ü‚µ‚½B
+    echo [WARNING] !M_REMOVED_PART! %removed_count%/%found_count%
 )
 pause
 goto menu
 
-:end
+:: --- çµ‚äº† (ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã‚’å®Ÿè¡Œå‰ã«æˆ»ã™) ---
+:quit
+if defined ORIG_CP chcp %ORIG_CP% >nul
 exit /b
 
 :: ============================================================
-:: 6. ƒTƒuƒ‹[ƒ`ƒ“
+:: 6. ã‚µãƒ–ãƒ«ãƒ¼ãƒãƒ³
 :: ============================================================
 
-:: --- Žg—p’†ƒhƒ‰ƒCƒo‚ð DRIVER_STATE ‚É•Ô‚· (native / legacy / unknown) ---
+:: --- ä½¿ç”¨ä¸­ãƒ‰ãƒ©ã‚¤ãƒã‚’ DRIVER_STATE ã«è¿”ã™ (native / legacy / unknown) ---
 :detect_driver
 set "DRIVER_STATE=unknown"
 call :is_driver_running nvmedisk
@@ -93,16 +101,16 @@ call :is_driver_running stornvme
 if %errorlevel% equ 10 set "DRIVER_STATE=legacy"
 exit /b
 
-:: --- ƒhƒ‰ƒCƒoƒT[ƒrƒX‚ªŽÀs’†‚È‚ç 10 ‚ð•Ô‚· (ˆø”: ƒT[ƒrƒX–¼)BPowerShell Ž©‘Ì‚ÌŽ¸”s (1) ‚Æ‹æ•Ê‚·‚é‚½‚ß 10 ‚ðŽg‚¤ ---
+:: --- ãƒ‰ãƒ©ã‚¤ãƒã‚µãƒ¼ãƒ“ã‚¹ãŒå®Ÿè¡Œä¸­ãªã‚‰ 10 ã‚’è¿”ã™ (å¼•æ•°: ã‚µãƒ¼ãƒ“ã‚¹å)ã€‚PowerShell è‡ªä½“ã®å¤±æ•— (1) ã¨åŒºåˆ¥ã™ã‚‹ãŸã‚ 10 ã‚’ä½¿ã† ---
 :is_driver_running
 powershell -noprofile -c "exit (10 * [int]((Get-CimInstance Win32_SystemDriver -Filter 'Name=''%~1''').State -eq 'Running'))" >nul 2>&1
 exit /b %errorlevel%
 
-:: --- Œ»Ý‚Ìó‘Ô•\Ž¦ ---
+:: --- ç¾åœ¨ã®çŠ¶æ…‹è¡¨ç¤º ---
 :show_status
-if "%DRIVER_STATE%"=="native" echo [DRIVER] nvmedisk.sys (Native NVMe) ‚Å“®ì’†
-if "%DRIVER_STATE%"=="legacy" echo [DRIVER] stornvme.sys (]—ˆ) ‚Å“®ì’†
-if "%DRIVER_STATE%"=="unknown" echo [DRIVER] ”»•Ê•s”\ (NVMe SSD ‚ª–³‚¢‚©Aƒ[ƒJ[»ƒhƒ‰ƒCƒo‚ðŽg—p’†)
+if "%DRIVER_STATE%"=="native" echo [DRIVER] !M_DRV_NATIVE!
+if "%DRIVER_STATE%"=="legacy" echo [DRIVER] !M_DRV_LEGACY!
+if "%DRIVER_STATE%"=="unknown" echo [DRIVER] !M_DRV_UNKNOWN!
 
 set /a flag_count=0
 set /a flag_total=0
@@ -111,13 +119,13 @@ for %%f in (%FLAGS%) do (
     reg query "%KEY%" /v %%f >nul 2>&1
     if !errorlevel! equ 0 (
         set /a flag_count+=1
-        echo  [*] Flag %%f : Žc‘¶
+        echo  [*] Flag %%f : !M_FLAG_LEFT!
     )
 )
-echo [FLAGS]  Žc‘¶ƒtƒ‰ƒO %flag_count%/%flag_total%
+echo [FLAGS]  !M_FLAGS_LEFT! %flag_count%/%flag_total%
 exit /b
 
-:: --- Žc‚Á‚Ä‚¢‚éƒtƒ‰ƒO‚¾‚¯‚ðíœBŒ‹‰Ê‚Í found_count / removed_count ‚É•Ô‚· ---
+:: --- æ®‹ã£ã¦ã„ã‚‹ãƒ•ãƒ©ã‚°ã ã‘ã‚’å‰Šé™¤ã€‚çµæžœã¯ found_count / removed_count ã«è¿”ã™ ---
 :remove_flags
 set /a found_count=0
 set /a removed_count=0
@@ -137,3 +145,72 @@ for %%f in (%FLAGS%) do (
     )
 )
 exit /b
+
+:: --- è¡¨ç¤ºè¨€èªžã®æ±ºå®šã¨ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã®åˆ‡ã‚Šæ›¿ãˆ (å¼•æ•°: ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®å¼•æ•°) ---
+:: ä»•æ§˜: README.md#è¡¨ç¤ºè¨€èªžæ—¥æœ¬èªž--english
+:init_lang
+set "ORIG_CP="
+for /f "tokens=2 delims=:." %%c in ('chcp') do set /a "ORIG_CP=%%c" >nul 2>&1
+chcp 65001 >nul
+set "UI_LANG="
+:init_lang.args
+if "%~1"=="" goto init_lang.detect
+if /i "%~1"=="-lang" (
+    if /i "%~2"=="ja" set "UI_LANG=ja"
+    if /i "%~2"=="en" set "UI_LANG=en"
+    shift
+)
+shift
+goto init_lang.args
+:init_lang.detect
+if not defined UI_LANG for /f %%l in ('powershell -noprofile -c "(Get-UICulture).TwoLetterISOLanguageName" 2^>nul') do set "UI_LANG=%%l"
+if /i not "%UI_LANG%"=="ja" set "UI_LANG=en"
+call :lang_%UI_LANG%
+exit /b 0
+
+:: ============================================================
+:: 7. ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ (æ—¥æœ¬èªž / English)ã€‚ä¸¡æ–¹ã«åŒã˜å¤‰æ•°ã‚’å®šç¾©ã™ã‚‹ã€‚! ^ " ã¯ä½¿ã‚ãªã„
+:: ============================================================
+:lang_ja
+set "M_NEED_ADMIN=å³ã‚¯ãƒªãƒƒã‚¯ã—ã¦ã€Œç®¡ç†è€…ã¨ã—ã¦å®Ÿè¡Œã€ã—ã¦ãã ã•ã„ã€‚"
+set "M_CHECKING=ä½¿ç”¨ä¸­ã®ãƒ‰ãƒ©ã‚¤ãƒã‚’ç¢ºèªã—ã¦ã„ã¾ã™..."
+set "M_HEADER=Native NVMe Driver çŠ¶æ…‹ç¢ºèªãƒ»ãƒ•ãƒ©ã‚°è§£é™¤"
+set "M_MENU1=ãƒ•ãƒ©ã‚°ã‚’å‰Šé™¤ (å¾“æ¥ãƒ‰ãƒ©ã‚¤ãƒã«æˆ»ã™)"
+set "M_MENU1_NOTE=â†’ å†èµ·å‹•å¾Œã« stornvme.sys ã§å‹•ä½œã™ã‚‹"
+set "M_MENU2=çµ‚äº†"
+set "M_NOTICE1=â€» 2026å¹´3æœˆé ƒä»¥é™ã® Windows 11 ã§ã¯ãƒ•ãƒ©ã‚°ã«ã‚ˆã‚‹æœ‰åŠ¹åŒ–ãŒ"
+set "M_NOTICE2=  åŠ¹ã‹ãªããªã£ãŸãŸã‚ã€æœ‰åŠ¹åŒ–ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã¯å»ƒæ­¢ã—ã¾ã—ãŸã€‚"
+set "M_PROMPT=ç•ªå·ã‚’é¸æŠžã—ã¦ãã ã•ã„"
+set "M_INVALID=ç„¡åŠ¹ãªç•ªå·ã§ã™ã€‚æ¬¡ã®ç¯„å›²ã§å…¥åŠ›ã—ã¦ãã ã•ã„:"
+set "M_REMOVING=ãƒ•ãƒ©ã‚°ã‚’å‰Šé™¤ä¸­..."
+set "M_NO_FLAGS=å‰Šé™¤ã™ã‚‹ãƒ•ãƒ©ã‚°ã¯ã‚ã‚Šã¾ã›ã‚“ã§ã—ãŸã€‚"
+set "M_REMOVED_ALL=æ®‹ã£ã¦ã„ãŸãƒ•ãƒ©ã‚°ã‚’ã™ã¹ã¦å‰Šé™¤ã—ã¾ã—ãŸã€‚å†èµ·å‹•å¾Œã«åæ˜ ã•ã‚Œã¾ã™ã€‚"
+set "M_REMOVED_PART=ä¸€éƒ¨ã®ãƒ•ãƒ©ã‚°ã—ã‹å‰Šé™¤ã§ãã¾ã›ã‚“ã§ã—ãŸã€‚å‰Šé™¤æ•°/æ®‹å­˜æ•°:"
+set "M_DRV_NATIVE=nvmedisk.sys (Native NVMe) ã§å‹•ä½œä¸­"
+set "M_DRV_LEGACY=stornvme.sys (å¾“æ¥) ã§å‹•ä½œä¸­"
+set "M_DRV_UNKNOWN=åˆ¤åˆ¥ä¸èƒ½ (NVMe SSD ãŒç„¡ã„ã‹ã€ãƒ¡ãƒ¼ã‚«ãƒ¼è£½ãƒ‰ãƒ©ã‚¤ãƒã‚’ä½¿ç”¨ä¸­)"
+set "M_FLAG_LEFT=æ®‹å­˜"
+set "M_FLAGS_LEFT=æ®‹å­˜ãƒ•ãƒ©ã‚°"
+exit /b 0
+
+:lang_en
+set "M_NEED_ADMIN=Right-click the file and choose Run as administrator."
+set "M_CHECKING=Checking the driver in use..."
+set "M_HEADER=Native NVMe Driver - Status and Flag Cleanup"
+set "M_MENU1=Remove the flags (go back to the standard driver)"
+set "M_MENU1_NOTE=-> stornvme.sys is used after a restart"
+set "M_MENU2=Exit"
+set "M_NOTICE1=* Since around March 2026, Windows 11 ignores these flags,"
+set "M_NOTICE2=  so the enable option has been removed."
+set "M_PROMPT=Select a number"
+set "M_INVALID=Invalid number. Enter a number in this range:"
+set "M_REMOVING=Removing the flags..."
+set "M_NO_FLAGS=No flags to remove."
+set "M_REMOVED_ALL=All remaining flags were removed. Restart to apply."
+set "M_REMOVED_PART=Only some flags could be removed. Removed/found:"
+set "M_DRV_NATIVE=Running on nvmedisk.sys (Native NVMe)"
+set "M_DRV_LEGACY=Running on stornvme.sys (standard)"
+set "M_DRV_UNKNOWN=Unknown (no NVMe SSD, or a vendor driver is in use)"
+set "M_FLAG_LEFT=present"
+set "M_FLAGS_LEFT=Remaining flags"
+exit /b 0
