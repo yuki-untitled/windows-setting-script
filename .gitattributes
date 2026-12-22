@@ -1,0 +1,14 @@
+# 仕様: README.md#開発時の決まり / README.md#配布用-zipgithub-releases
+
+# .bat (CP932・CRLF) と DOWNLOADS.txt (UTF-8・CRLF) は保存されたバイト列のまま扱い、改行変換をしない
+*.bat -text
+06_edge-remover/DOWNLOADS.txt -text
+
+# GitHub Actions のランナー (Linux) で実行するスクリプトは LF に固定する
+*.sh text eol=lf
+*.yml text eol=lf
+
+# 全部入りの配布用 ZIP (git archive) に入れない開発用ファイル
+.github export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
