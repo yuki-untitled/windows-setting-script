@@ -125,6 +125,13 @@ exit /b %errorlevel%
 set "NAME=%~1"
 set "TARGET_PATH=%BASE_KEY%\%~2"
 
+REM 仕様: 02_explorer-customizer/README.md#受入基準 (5: 表示済みの項目は成功として扱う)
+reg query "%TARGET_PATH%" /v "HiddenByDefault" >nul 2>&1
+if %errorlevel% neq 0 (
+    echo  [^>] %NAME% はすでに表示されています
+    exit /b 0
+)
+
 echo  [^>] %NAME% を復元中...
 :: HiddenByDefault 値のみを削除（キー自体は残してOSの自動修復と衝突させない）
 reg delete "%TARGET_PATH%" /v "HiddenByDefault" /f >nul 2>&1

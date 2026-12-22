@@ -60,22 +60,27 @@ echo 自動バックアップを %DESC% します...
 :: Microsoft Store版(whereで解決)か、通常パスにファイルがあるか。最初に見つかった1つだけ適用する
 :: (括弧ブロック内の :: コメントは構文解析を壊すため、ブロックの外に置く)
 set "FOUND="
+set "APPLY_FAILED="
 for %%p in (%CHECK_PATHS%) do (
     if not defined FOUND (
         set "TARGET=%%~p"
         where "!TARGET!" >nul 2>&1
         if !errorlevel! equ 0 (
-            call :apply_setting "!TARGET!" %VALUE%
+            call :apply_setting "!TARGET!" %VALUE% || set "APPLY_FAILED=1"
             set "FOUND=1"
         ) else if exist "!TARGET!" (
-            call :apply_setting "!TARGET!" %VALUE%
+            call :apply_setting "!TARGET!" %VALUE% || set "APPLY_FAILED=1"
             set "FOUND=1"
         )
     )
 )
 
+:: 仕様: 05_itunes-backup-setting/README.md#受入基準 (6: 適用に失敗したら SUCCESS を出さない)
 if not defined FOUND (
     echo [ERROR] iTunes.exe が見つかりませんでした。
+) else if defined APPLY_FAILED (
+    echo.
+    echo [ERROR] 設定を適用できませんでした。iTunes が正しくインストールされているか確認してください。
 ) else (
     echo.
     echo [SUCCESS] 設定が完了しました。
@@ -99,7 +104,7 @@ echo  [^>] 設定適用中: %EXE_PATH%
 "%EXE_PATH%" /setPrefInt DeviceBackupsDisabled %VAL% >nul 2>&1
 if %errorlevel% equ 0 (
     echo  [OK] 設定が適用されました。
-) else (
-    echo  [WARNING] 設定の適用に失敗しました。iTunes が正しくインストールされているか確認してください。
+    exit /b 0
 )
-exit /b
+echo  [x] 設定の適用に失敗しました。
+exit /b 1
