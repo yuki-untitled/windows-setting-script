@@ -107,6 +107,9 @@ set "M_APP_Family=Microsoft Family"
 set "M_APP_Teams=Teams"
 set "M_APP_Outlook=Outlook（新しい版）"
 set "M_APP_Mail=メールとカレンダー"
+set "M_APP_Clock=クロック"
+set "M_APP_StickyNotes=付箋"
+set "M_APP_SoundRecorder=ボイス レコーダー"
 set "M_APP_Copilot=Copilot"
 set "M_APP_Cortana=Cortana"
 set "M_APP_MixedReality=Mixed Reality ポータル"
@@ -177,6 +180,9 @@ set "M_APP_Family=Microsoft Family"
 set "M_APP_Teams=Teams"
 set "M_APP_Outlook=Outlook (new)"
 set "M_APP_Mail=Mail and Calendar"
+set "M_APP_Clock=Clock"
+set "M_APP_StickyNotes=Sticky Notes"
+set "M_APP_SoundRecorder=Sound Recorder"
 set "M_APP_Copilot=Copilot"
 set "M_APP_Cortana=Cortana"
 set "M_APP_MixedReality=Mixed Reality Portal"
@@ -230,6 +236,9 @@ $catalog = @(
     App 'Teams'         $false 'MSTeams', 'MicrosoftTeams'
     App 'Outlook'       $false 'Microsoft.OutlookForWindows'
     App 'Mail'          $false 'microsoft.windowscommunicationsapps'
+    App 'Clock'         $false 'Microsoft.WindowsAlarms'
+    App 'StickyNotes'   $false 'Microsoft.MicrosoftStickyNotes'
+    App 'SoundRecorder' $false 'Microsoft.WindowsSoundRecorder'
     App 'Copilot'       $true  'Microsoft.Copilot', 'Microsoft.Windows.Ai.Copilot.Provider'
     App 'Cortana'       $true  'Microsoft.549981C3F5F10'
     App 'MixedReality'  $true  'Microsoft.MixedReality.Portal'

@@ -71,6 +71,9 @@ The selected apps are removed from both of the following.
 | Teams | `MSTeams`, `MicrosoftTeams` | |
 | Outlook (new) | `Microsoft.OutlookForWindows` | |
 | Mail and Calendar | `microsoft.windowscommunicationsapps` | |
+| Clock | `Microsoft.WindowsAlarms` | |
+| Sticky Notes | `Microsoft.MicrosoftStickyNotes` | |
+| Sound Recorder | `Microsoft.WindowsSoundRecorder` | |
 | Copilot | `Microsoft.Copilot`, `Microsoft.Windows.Ai.Copilot.Provider` | ✔ |
 | Cortana | `Microsoft.549981C3F5F10` | ✔ |
 | Mixed Reality Portal | `Microsoft.MixedReality.Portal` | ✔ |
@@ -97,6 +100,7 @@ The selected apps are removed from both of the following.
 * `*` stands for any string.
 * An app with several package names on one row is listed as one item, and all of its packages present on this PC are removed.
 * After removing Xbox, launching a game or pressing `Win + G` may show a prompt to find an app for "ms-gamingoverlay".
+* Removing Sticky Notes may lose notes that are not synced to a Microsoft account.
 
 ### What is not removed
 
@@ -131,3 +135,4 @@ To remove Microsoft Edge, use [06_edge-remover](../06_edge-remover/README.en.md)
 ## Change history
 
 * 2026-12-26: Added to remove unused preinstalled apps in one go and keep them from being installed for new users.
+* 2026-12-26: Added Clock, Sticky Notes and Sound Recorder to the removal candidates, as some people do not use them (not recommended by default).
