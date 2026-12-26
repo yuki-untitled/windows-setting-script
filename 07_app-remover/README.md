@@ -69,6 +69,9 @@ Windows 10 / 11 には、使わないアプリが最初から入っている。�
 | Teams | `MSTeams`、`MicrosoftTeams` | |
 | Outlook（新しい版） | `Microsoft.OutlookForWindows` | |
 | メールとカレンダー | `microsoft.windowscommunicationsapps` | |
+| クロック | `Microsoft.WindowsAlarms` | |
+| 付箋 | `Microsoft.MicrosoftStickyNotes` | |
+| ボイス レコーダー | `Microsoft.WindowsSoundRecorder` | |
 | Copilot | `Microsoft.Copilot`、`Microsoft.Windows.Ai.Copilot.Provider` | ✔ |
 | Cortana | `Microsoft.549981C3F5F10` | ✔ |
 | Mixed Reality ポータル | `Microsoft.MixedReality.Portal` | ✔ |
@@ -95,6 +98,7 @@ Windows 10 / 11 には、使わないアプリが最初から入っている。�
 * `*` は任意の文字列を表す。
 * 1 行に複数のパッケージ名があるアプリは、一覧でも 1 項目にまとめ、この PC にあるパッケージをすべて削除する。
 * Xbox を削除すると、ゲームの起動時や `Win + G` で「ms-gamingoverlay」を開くアプリを探す画面が出ることがある。
+* 付箋を削除すると、Microsoft アカウントに同期していないメモは失われることがある。
 
 ### 削除しないもの
 
@@ -129,3 +133,4 @@ Microsoft Edge の削除は [06_edge-remover](../06_edge-remover/README.md) を�
 ## 変更理由
 
 * 2026-12-26：使わないプリインストールアプリをまとめて削除し、新しいユーザーにも入らないようにするため、新規に追加した。
+* 2026-12-26：使わない人がいるアプリとして、クロック・付箋・ボイス レコーダーを削除候補に追加した（おすすめには含めない）。
