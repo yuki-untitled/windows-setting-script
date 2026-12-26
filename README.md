@@ -4,7 +4,7 @@
 
 このフォルダには、Windows 11のシステム軽量化、エクスプローラーの表示カスタマイズ、ストレージドライバの最適化、およびアプリケーションの挙動制御を行うための一発設定バッチスクリプト（`.bat`）が格納されています。
 
-すべてのスクリプトはメニュー選択式のインタラクティブな設計になっており、いつでも簡単に設定の適用と「デフォルト状態への復元（一発リセット）」が行えます（`06_edge-remover` は削除ツールのため、復元メニューはありません）。
+すべてのスクリプトはメニュー選択式のインタラクティブな設計になっており、いつでも簡単に設定の適用と「デフォルト状態への復元（一発リセット）」が行えます（`06_edge-remover` と `07_app-remover` は削除ツールのため、復元メニューはありません）。
 
 ## 📂 フォルダ構成と各スクリプトの役割
 
@@ -18,6 +18,7 @@
 | [**`04_internal-drive-converter`**](./04_internal-drive-converter/)<br>└ `Internal Drive Converter.bat` | リビューマブルとして誤認識される内蔵SATAドライブを強制的に内蔵扱いにして非表示にします（storahci専用）。 | **必須** | 再起動 |
 | [**`05_itunes-backup-setting`**](./05_itunes-backup-setting/)<br>└ `iTunes Backup Setting.bat` | iPhone同期時に実行されるiTunesの自動バックアップを「有効/無効」に切り替えます。 | 不要 | 次回起動 |
 | [**`06_edge-remover`**](./06_edge-remover/)<br>└ `Edge Remover.bat` | Microsoft Edge を関連サービス・ショートカット・レジストリごと削除します（WebView2 を残すか選択可・元に戻せません）。 | **必須** | 即時 |
+| [**`07_app-remover`**](./07_app-remover/)<br>└ `App Remover.bat` | 使わないプリインストールアプリを選んで削除し、新しいユーザーにも入らないようにします（復元メニューはありません）。 | **必須** | 即時 |
 
 ## 🚀 共通の実行手順
 
@@ -55,8 +56,8 @@ git を使わない PC でもツールを 1 つずつ入手でき、どの PC �
 
 | ZIP | 中身 |
 |:---|:---|
-| `<フォルダ名>-<バージョン>.zip`（ツールごとに 6 個） | そのツールのフォルダ（`.bat`・`README.md`・`README.en.md`。06 は `DOWNLOADS.txt` も）と `LICENSE` |
-| `windows-setting-script-<バージョン>.zip`（全部入り） | 01〜06 のフォルダ、このファイル（`README.md`）と `README.en.md`、`LICENSE`。`.github` などの開発用ファイルは含めない |
+| `<フォルダ名>-<バージョン>.zip`（ツールごとに 7 個） | そのツールのフォルダ（`.bat`・`README.md`・`README.en.md`。06 は `DOWNLOADS.txt` も）と `LICENSE` |
+| `windows-setting-script-<バージョン>.zip`（全部入り） | 01〜07 のフォルダ、このファイル（`README.md`）と `README.en.md`、`LICENSE`。`.github` などの開発用ファイルは含めない |
 
 * `06_edge-remover` の外部バイナリ（`setup.exe` / `System.Data.SQLite.dll`）は含めません（Microsoft 製バイナリの再配布になるため）。オフラインで使う場合は、展開後に `Download Offline Files.bat` で準備します。
 * ZIP の中のファイルは、リポジトリに保存されているものと同じバイト列です（`.bat` は UTF-8・CRLF）。
@@ -81,9 +82,9 @@ git push origin v1.0.0
 
 ### 受入基準
 
-1. **`vX.Y.Z` 形式のタグを Push**：タグ名をタイトルにした Release が作られ、ZIP 7 個とリリースノートが付く。
+1. **`vX.Y.Z` 形式のタグを Push**：タグ名をタイトルにした Release が作られ、ZIP 8 個とリリースノートが付く。
 2. **ツールごとの ZIP を展開**：`<フォルダ名>/` と `LICENSE` だけが入っている。
-3. **全部入りの ZIP を展開**：`windows-setting-script-<バージョン>/` の下に 01〜06 のフォルダ・`README.md`・`README.en.md`・`LICENSE` があり、`.github`・`.gitignore`・`.gitattributes` は入っていない。
+3. **全部入りの ZIP を展開**：`windows-setting-script-<バージョン>/` の下に 01〜07 のフォルダ・`README.md`・`README.en.md`・`LICENSE` があり、`.github`・`.gitignore`・`.gitattributes` は入っていない。
 4. **作業フォルダに 06 の外部バイナリを置いた状態でリリース**：どの ZIP にも `setup*.exe`・`System.Data.SQLite*.dll` が入っていない。
 5. **ZIP の中の `.bat` と `DOWNLOADS.txt`**：タグの時点でリポジトリに保存されているものとバイト単位で一致する。
 6. **`vX.Y.Z` 形式でないタグ（`v1.0`、`v1.0.0-rc1` など）を Push**：Release を作らず、ワークフローを失敗させる。

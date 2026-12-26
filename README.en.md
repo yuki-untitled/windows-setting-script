@@ -6,7 +6,7 @@
 
 This repository contains one-shot batch scripts (`.bat`) that lighten Windows 11, customize what File Explorer shows, tune the storage driver setup, and control how applications behave.
 
-Every script is menu-driven, so you can apply a setting or return to the default state (one-step reset) at any time. (`06_edge-remover` is a removal tool and has no restore option.)
+Every script is menu-driven, so you can apply a setting or return to the default state (one-step reset) at any time. (`06_edge-remover` and `07_app-remover` are removal tools and have no restore option.)
 
 ## 📂 Folders and What Each Script Does
 
@@ -20,6 +20,7 @@ Each tool has its own folder with its own documentation. See the `README.en.md` 
 | [**`04_internal-drive-converter`**](./04_internal-drive-converter/README.en.md)<br>└ `Internal Drive Converter.bat` | Makes internal SATA drives that are wrongly detected as removable be treated as internal, so they are no longer listed as removable (storahci only). | **Required** | Restart |
 | [**`05_itunes-backup-setting`**](./05_itunes-backup-setting/README.en.md)<br>└ `iTunes Backup Setting.bat` | Turns the automatic iTunes backup that runs when you sync an iPhone on or off. | Not required | Next launch |
 | [**`06_edge-remover`**](./06_edge-remover/README.en.md)<br>└ `Edge Remover.bat` | Removes Microsoft Edge together with its services, shortcuts and registry entries (you can choose to keep WebView2; cannot be undone). | **Required** | Immediate |
+| [**`07_app-remover`**](./07_app-remover/README.en.md)<br>└ `App Remover.bat` | Removes the preinstalled apps you choose and keeps them from being installed for new users (there is no restore menu). | **Required** | Immediate |
 
 ## 🚀 How to Run
 
@@ -57,8 +58,8 @@ So that each tool can be obtained separately on PCs without git, and so that you
 
 | ZIP | Contents |
 |:---|:---|
-| `<folder>-<version>.zip` (6, one per tool) | The tool's folder (`.bat`, `README.md`, `README.en.md`; for 06 also `DOWNLOADS.txt`) and `LICENSE` |
-| `windows-setting-script-<version>.zip` (all-in-one) | Folders 01–06, `README.md` and this file (`README.en.md`), and `LICENSE`. Development files such as `.github` are not included |
+| `<folder>-<version>.zip` (7, one per tool) | The tool's folder (`.bat`, `README.md`, `README.en.md`; for 06 also `DOWNLOADS.txt`) and `LICENSE` |
+| `windows-setting-script-<version>.zip` (all-in-one) | Folders 01–07, `README.md` and this file (`README.en.md`), and `LICENSE`. Development files such as `.github` are not included |
 
 * The external binaries of `06_edge-remover` (`setup.exe` / `System.Data.SQLite.dll`) are not included (that would redistribute Microsoft binaries). To use it offline, prepare them with `Download Offline Files.bat` after extracting.
 * The files in the ZIPs are byte-for-byte the same as those stored in the repository (`.bat` files are UTF-8, CRLF).
@@ -83,9 +84,9 @@ git push origin v1.0.0
 
 ### Acceptance Criteria
 
-1. **Push a tag in the form `vX.Y.Z`**: a release titled with the tag name is created, with 7 ZIPs and release notes.
+1. **Push a tag in the form `vX.Y.Z`**: a release titled with the tag name is created, with 8 ZIPs and release notes.
 2. **Extract a per-tool ZIP**: it contains only `<folder>/` and `LICENSE`.
-3. **Extract the all-in-one ZIP**: `windows-setting-script-<version>/` contains folders 01–06, `README.md`, `README.en.md` and `LICENSE`, and does not contain `.github`, `.gitignore` or `.gitattributes`.
+3. **Extract the all-in-one ZIP**: `windows-setting-script-<version>/` contains folders 01–07, `README.md`, `README.en.md` and `LICENSE`, and does not contain `.github`, `.gitignore` or `.gitattributes`.
 4. **Release with the external binaries of 06 present in the working folder**: no ZIP contains `setup*.exe` or `System.Data.SQLite*.dll`.
 5. **The `.bat` files and `DOWNLOADS.txt` in the ZIPs**: match, byte for byte, what is stored in the repository at the tag.
 6. **Push a tag not in the form `vX.Y.Z` (`v1.0`, `v1.0.0-rc1`, and so on)**: no release is created, and the workflow fails.
