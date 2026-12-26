@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 仕様: README.md#配布用-zipgithub-releases
-# 配布用 ZIP (ツールごと 6 個 + 全部入り 1 個) とリリースノートを作る。
+# 配布用 ZIP (ツールごと 7 個 + 全部入り 1 個) とリリースノートを作る。
 #
 # 使い方: build-release.sh <タグ (vX.Y.Z)> <出力フォルダ>
 #   出力: <出力フォルダ>/*.zip と <出力フォルダ>/release-notes.md

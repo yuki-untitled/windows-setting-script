@@ -31,7 +31,7 @@ def check_encoding(path):
 
 
 SET_RE = re.compile(r'^set "(M_\w+)=(.*)"$')
-USE_RE = re.compile(r"[!%](M_\w+)[!%]|call :say (M_\w+)")
+USE_RE = re.compile(r"[!%](M_\w+)[!%]|call :say (M_\w+)|\$env:(M_\w+)")
 
 
 def check_messages(path, text):
@@ -62,7 +62,7 @@ def check_messages(path, text):
                 err(path, f"{no}行: :lang_{current} の中にメッセージ定義以外の行がある")
             continue
         for m in USE_RE.finditer(line):
-            name = m.group(1) or m.group(2)
+            name = m.group(1) or m.group(2) or m.group(3)
             if not name.endswith("_"):
                 used.add(name)
 
@@ -75,7 +75,8 @@ def check_messages(path, text):
     for name in sorted(en - ja):
         err(path, f"{name} が :lang_ja に無い")
     # M_NAME_* のように動的に参照する変数は、接頭辞で使用済みとみなす
-    dynamic = {m.group(1) for m in re.finditer(r"[!%](M_\w+_)%", text)}
+    # 埋め込み PowerShell の 'M_NAME_' + ... も同じ扱いにする
+    dynamic = {m.group(1) or m.group(2) for m in re.finditer(r"[!%](M_\w+_)%|'(M_\w+_)'", text)}
     for name in sorted(used - ja):
         err(path, f"{name} を使っているが定義されていない")
     for name in sorted(ja - used):
